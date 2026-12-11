@@ -1,0 +1,15 @@
+.github/**
+src/**
+test/**
+samples/**
+out/test/**
+**/*.js.map
+.vscode-test/**
+node_modules/**
+.gitignore
+.prettierignore
+.vscodeignore
+AGENTS.md
+eslint.config.mjs
+tsconfig.json
+package-lock.json

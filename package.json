@@ -1,0 +1,112 @@
+{
+  "name": "lumorca-live-preview",
+  "displayName": "Lumorca Live Preview",
+  "description": "Interactive local web previews with responsive viewports inside VS Code.",
+  "version": "0.1.0",
+  "publisher": "lumorca",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.0",
+    "node": ">=22"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "live preview",
+    "local development",
+    "vite",
+    "react",
+    "responsive"
+  ],
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ozgunerbudak/Lumorca-Live-Preview.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ozgunerbudak/Lumorca-Live-Preview/issues"
+  },
+  "main": "./out/src/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "lumorca.open",
+        "title": "Lumorca: Open Live Preview"
+      },
+      {
+        "command": "lumorca.refresh",
+        "title": "Lumorca: Refresh Live Preview"
+      },
+      {
+        "command": "lumorca.restart",
+        "title": "Lumorca: Restart Live Preview"
+      }
+    ],
+    "configuration": {
+      "title": "Lumorca Live Preview",
+      "properties": {
+        "lumorca.port": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 65535,
+          "default": 5173,
+          "scope": "machine",
+          "description": "Port requested when starting a Vite development server. Static previews use an available port."
+        },
+        "lumorca.reloadDelay": {
+          "type": "integer",
+          "minimum": 50,
+          "maximum": 5000,
+          "default": 350,
+          "description": "Milliseconds to wait after the last relevant file change before reloading."
+        },
+        "lumorca.viteReload": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reload on Vite source file changes as a fallback when native HMR is unavailable. Full reloads can reset application state."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "lint": "eslint src test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test out/test/core.test.js",
+    "test:integration": "npm run build && node out/test/integration/launch.js",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm test",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.95.0",
+    "@vscode/test-electron": "^2.5.2",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^9.39.0",
+    "prettier": "^3.7.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "11.0.12"
+    }
+  }
+}

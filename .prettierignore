@@ -1,0 +1,7 @@
+out/
+.vscode-test/
+**/node_modules/
+**/dist/
+**/package-lock.json
+*.vsix
+LICENSE

@@ -1,0 +1,37 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - run: npm audit
+      - run: npm ci
+        working-directory: samples/vite
+      - run: npm audit
+        working-directory: samples/vite
+      - run: npm run build
+        working-directory: samples/vite
+      - run: npm run test:integration
+        if: runner.os == 'Windows'
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: lumorca-live-preview-vsix
+          path: "*.vsix"
+          if-no-files-found: error

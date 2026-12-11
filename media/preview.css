@@ -1,0 +1,58 @@
+body {
+  height: 100vh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+header,
+#custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+header {
+  padding: 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 4px 8px;
+}
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+input[type="number"] {
+  width: 5em;
+}
+#status {
+  margin: 0;
+  padding: 8px;
+}
+#stage {
+  grid-row: 3;
+  overflow: auto;
+  min-height: 0;
+  background: var(--vscode-editorGroup-emptyBackground);
+}
+#frame-box {
+  margin: 0 auto;
+  position: relative;
+}
+iframe {
+  border: 0;
+  display: block;
+  background: white;
+  transform-origin: top left;
+}
