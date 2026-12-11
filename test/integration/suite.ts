@@ -5,6 +5,9 @@ import { join } from "node:path";
 import * as vscode from "vscode";
 import { deactivate, PreviewSession } from "../../src/extension";
 import { startStatic, probe } from "../../src/server";
+import { render } from "../../src/view";
+import { visualCopy } from "../../src/visual-clipboard";
+import { visualFixture } from "./visual-fixture";
 
 export async function run() {
   const extension = vscode.extensions.getExtension(
@@ -18,6 +21,7 @@ export async function run() {
     "lumorca.open",
     "lumorca.refresh",
     "lumorca.restart",
+    "lumorca.exportBridge",
   ]) {
     assert(commands.includes(command), `Missing command: ${command}`);
   }
@@ -31,6 +35,15 @@ export async function run() {
     const response = await fetch(server.url);
     assert.match(await response.text(), /Lumorca static sample/);
     await verifyWebview(extension.extensionUri);
+    await verifyVisualWebview(
+      extension.extensionUri,
+      new URL("about.html", server.url),
+      false,
+    );
+    await verifyVisualWebview(extension.extensionUri, server.url, true);
+    const viteUrl = process.env.LUMORCA_TEST_VITE_URL;
+    assert(viteUrl, "Vite sample server is available");
+    await verifyVisualWebview(extension.extensionUri, new URL(viteUrl), true);
     console.log(
       "Activation, registered commands, configuration, and static serving verified.",
     );
@@ -105,5 +118,83 @@ async function verifyWebview(extension: vscode.Uri) {
     session?.dispose();
     if (server.listening) dispose();
     output.dispose();
+  }
+}
+
+async function verifyVisualWebview(
+  extension: vscode.Uri,
+  url: URL,
+  bridge: boolean,
+) {
+  const nonce = "visual-integration";
+  const panel = vscode.window.createWebviewPanel(
+    "lumorca.visual.integration",
+    "Visual integration",
+    vscode.ViewColumn.One,
+    {
+      enableScripts: true,
+      localResourceRoots: [vscode.Uri.joinPath(extension, "media")],
+    },
+  );
+  const clipboard: string[] = [];
+  const script = `<script nonce="${nonce}">
+    const acquire = globalThis.acquireVsCodeApi;
+    globalThis.acquireVsCodeApi = () => {
+      const api = acquire();
+      void (${visualFixture.toString()})(${bridge}, (error) => api.postMessage({ report: true, error }));
+      return api;
+    };
+  </script>`;
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  let messages: vscode.Disposable | undefined;
+  try {
+    await new Promise<void>((resolve, reject) => {
+      timeout = setTimeout(
+        () =>
+          reject(
+            new Error("Visual Webview fixture did not report: " + url.pathname),
+          ),
+        35000,
+      );
+      messages = panel.webview.onDidReceiveMessage(async (message) => {
+        if (message?.action === "ready") {
+          await panel.webview.postMessage({
+            kind: "state",
+            nonce,
+            state: "ready",
+            url: url.href,
+          });
+        } else if (message?.report) {
+          if (message.error)
+            reject(new Error(message.error + " (" + url.pathname + ")"));
+          else resolve();
+        } else {
+          const payload = visualCopy(message, nonce);
+          if (!payload) return;
+          clipboard.push(payload.markdown);
+          await panel.webview.postMessage({
+            kind: "visual-copy",
+            nonce,
+            requestId: payload.requestId,
+            ok: clipboard.length > 1,
+          });
+        }
+      });
+      panel.webview.html = render(panel.webview, extension, url, nonce).replace(
+        `<script nonce="${nonce}"`,
+        script + `<script nonce="${nonce}"`,
+      );
+    });
+    assert.equal(clipboard.length, 2);
+    assert.equal(clipboard[0], clipboard[1]);
+    assert.match(clipboard[1], /Kartı küçült 🎨/);
+    assert.match(clipboard[1], /x 3, y 4, width 35, height 40/);
+    console.log(
+      `Visual Webview: ${bridge ? "cooperative bridge" : "region fallback"}, region entry, isolated drafts, Unicode review and clipboard retry verified.`,
+    );
+  } finally {
+    clearTimeout(timeout);
+    messages?.dispose();
+    panel.dispose();
   }
 }

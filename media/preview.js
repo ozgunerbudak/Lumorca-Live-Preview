@@ -16,6 +16,10 @@
   };
   let loaded = false;
   let target;
+  const feedback =
+    typeof LumorcaFeedback === "function"
+      ? LumorcaFeedback(frame, vscode, nonce)
+      : undefined;
 
   for (const key of ["mode", "landscape", "fit", "width", "height"]) {
     const control = byId(key);
@@ -65,6 +69,7 @@
     frame.style.width = `${width}px`;
     frame.style.height = `${height}px`;
     frame.style.transform = `scale(${scale})`;
+    feedback?.layout(width, height);
     const label = `${width} × ${height} CSS px`;
     if (byId("dimensions").value !== label) byId("dimensions").value = label;
   }
@@ -73,12 +78,14 @@
     loaded = false;
     status.hidden = false;
     status.textContent = "Loading preview…";
+    feedback?.navigation(target);
     frame.src = target;
   }
 
   frame.addEventListener("load", () => {
     if (!target) return;
     loaded = true;
+    feedback?.loaded(target);
     if (status.textContent === "Loading preview…") status.hidden = true;
   });
 
@@ -97,6 +104,7 @@
       if (changed || message.reload) navigate();
       else if (loaded) status.hidden = true;
     } else {
+      feedback?.unavailable();
       status.hidden = false;
       status.textContent = message.detail;
     }

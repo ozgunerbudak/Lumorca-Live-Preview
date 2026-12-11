@@ -1,0 +1,107 @@
+/** Serialized into the integration test's Webview with its own script nonce. */
+export async function visualFixture(
+  bridgeExpected: boolean,
+  report: (error?: string) => void,
+) {
+  const get = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
+  async function until(condition: () => boolean, label: string) {
+    for (let i = 0; i < 100; i++) {
+      if (condition()) return;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error(label + ": " + get("feedback-status").textContent);
+  }
+
+  try {
+    const mode = get<HTMLSelectElement>("selection-mode");
+    const enable = get<HTMLButtonElement>("enable-bridge");
+    await until(() => !enable.disabled, "frame load");
+    get("feedback-toggle").click();
+    if (mode !== document.activeElement)
+      throw new Error("Feedback switch did not focus the mode selector");
+
+    enable.click();
+    if (bridgeExpected) {
+      await until(() => mode.value === "element", "opt-in bridge handshake");
+      const markerBefore = get("selections").childElementCount;
+      const iframe = get<HTMLIFrameElement>("preview");
+      // Page-window messages cannot inject metadata. Only the negotiated port is accepted.
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          source: iframe.contentWindow,
+          data: {
+            type: "selected",
+            handle: 999,
+            tag: "div",
+            rect: { x: 0, y: 0, width: 60, height: 40 },
+          },
+        }),
+      );
+      if (get("selections").childElementCount !== markerBefore)
+        throw new Error("Unexpected frame data accepted");
+      mode.value = "region";
+      mode.dispatchEvent(new Event("change"));
+    } else {
+      await until(
+        () => mode.value === "region" && mode.options[2].disabled,
+        "region fallback",
+      );
+    }
+    for (const [key, value] of Object.entries({
+      x: 3,
+      y: 4,
+      width: 35,
+      height: 40,
+    })) {
+      get<HTMLInputElement>(`region-${key}`).value = String(value);
+    }
+    get<HTMLFormElement>("region-editor").requestSubmit();
+    const instruction = get("selections").querySelector("textarea");
+    if (!instruction || instruction !== document.activeElement)
+      throw new Error("Region selection did not focus its instruction");
+    instruction.value = "Kartı küçült 🎨";
+    instruction.dispatchEvent(new Event("input"));
+    get("review-button").click();
+    await until(
+      () =>
+        get<HTMLTextAreaElement>("review-text").value.includes(
+          "Kartı küçült 🎨",
+        ),
+      "Unicode review",
+    );
+    get("copy-request").click();
+    await until(
+      () =>
+        get("copy-status").textContent?.includes("Clipboard write failed") ===
+        true,
+      "clipboard failure feedback",
+    );
+    get("copy-request").click();
+    await until(
+      () => get("copy-status").textContent?.startsWith("Copied.") === true,
+      "explicit copy retry",
+    );
+    get("close-review").click();
+    get("new-draft").click();
+    if (get("selections").childElementCount !== 0)
+      throw new Error("New request inherited previous selections");
+    const requests = get<HTMLSelectElement>("draft");
+    requests.value = "1";
+    requests.dispatchEvent(new Event("change"));
+    if (get("selections").childElementCount !== 1)
+      throw new Error("Switching drafts lost the original region");
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", cancelable: true }),
+    );
+    if (String(mode.value) !== "interact")
+      throw new Error("Escape did not restore interact mode");
+    if (!get("selections").textContent?.includes("stale snapshot"))
+      throw new Error(
+        "Region did not become stale after returning to interaction",
+      );
+    report();
+  } catch (error) {
+    report(error instanceof Error ? error.message : String(error));
+  }
+}

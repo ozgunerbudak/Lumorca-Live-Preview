@@ -1,4 +1,6 @@
 import { randomBytes } from "node:crypto";
+import { constants } from "node:fs";
+import { copyFile } from "node:fs/promises";
 import * as vscode from "vscode";
 import { relative } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -11,6 +13,7 @@ import {
   relevantFile,
 } from "./project";
 import { assertAvailable, PortInUseError, probe, startStatic } from "./server";
+import { copyVisualRequest, visualCopy } from "./visual-clipboard";
 import { render, type FrameState } from "./view";
 
 type Target =
@@ -37,6 +40,9 @@ export function activate(context: vscode.ExtensionContext) {
     ),
     vscode.commands.registerCommand("lumorca.refresh", () =>
       current.run(() => current.refresh()),
+    ),
+    vscode.commands.registerCommand("lumorca.exportBridge", () =>
+      current.run(() => current.exportBridge()),
     ),
     vscode.commands.registerCommand("lumorca.restart", () =>
       current.run(() => current.restart()),
@@ -76,6 +82,34 @@ class PreviewManager {
     } finally {
       this.busy = false;
     }
+  }
+
+  async exportBridge() {
+    const parent = vscode.workspace.workspaceFolders?.[0]?.uri;
+    const target = await vscode.window.showSaveDialog({
+      title: "Save the development-only Lumorca bridge",
+      defaultUri: parent && vscode.Uri.joinPath(parent, "lumorca-bridge.js"),
+      filters: { JavaScript: ["js"] },
+    });
+    if (!target) return;
+    if (target.scheme !== "file")
+      throw new Error("Choose a local file for the bridge.");
+    try {
+      await copyFile(
+        vscode.Uri.joinPath(this.extension, "media", "bridge.js").fsPath,
+        target.fsPath,
+        constants.COPYFILE_EXCL,
+      );
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "EEXIST")
+        throw new Error(
+          "That file already exists. Choose a new filename for the bridge.",
+        );
+      throw error;
+    }
+    void vscode.window.showInformationMessage(
+      "Lumorca bridge saved. Reference it from your development page to opt in.",
+    );
   }
 
   async open() {
@@ -326,6 +360,7 @@ export class PreviewSession {
   private checking?: Promise<void>;
   private reloadPending = false;
   private lastError = "";
+  private lastCopy = 0;
   closed = false;
 
   constructor(
@@ -347,6 +382,28 @@ export class PreviewSession {
     this.subscriptions.push(
       this.panel.onDidDispose(() => this.dispose()),
       this.panel.webview.onDidReceiveMessage(async (message: unknown) => {
+        const copy = visualCopy(message, this.nonce);
+        if (
+          copy &&
+          copy.requestId > this.lastCopy &&
+          !this.closed &&
+          vscode.workspace.isTrusted
+        ) {
+          this.lastCopy = copy.requestId;
+          const ok = await copyVisualRequest(
+            (text) => vscode.env.clipboard.writeText(text),
+            copy.markdown,
+          );
+          if (!this.closed) {
+            void this.panel.webview.postMessage({
+              kind: "visual-copy",
+              nonce: this.nonce,
+              requestId: copy.requestId,
+              ok,
+            });
+          }
+          return;
+        }
         const command = action(message);
         if (command === "ready") this.send();
         if (command === "refresh") await this.check(true);

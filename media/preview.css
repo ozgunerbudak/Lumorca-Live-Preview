@@ -56,3 +56,92 @@ iframe {
   background: white;
   transform-origin: top left;
 }
+
+#workspace {
+  grid-row: 3;
+  display: flex;
+  min-height: 0;
+}
+#stage {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#feedback {
+  flex: 0 0 min(320px, 48%);
+  overflow: auto;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  border-left: 1px solid var(--vscode-panel-border);
+}
+#feedback label {
+  display: block;
+  margin-block: 0.3rem;
+}
+#feedback textarea,
+#feedback input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+}
+#feedback fieldset {
+  margin-block: 0.7rem;
+  min-inline-size: 0;
+}
+#feedback-status:empty,
+#copy-status:empty {
+  display: none;
+}
+#feedback button {
+  margin-block: 0.15rem;
+}
+#selections {
+  padding-inline-start: 1.7rem;
+}
+#selections li {
+  margin-block: 0.6rem;
+}
+#review {
+  margin-block-start: 1rem;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+#review h2 {
+  font-size: 1rem;
+}
+#markers,
+#region-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#markers {
+  pointer-events: none;
+}
+#region-surface {
+  cursor: crosshair;
+  touch-action: none;
+}
+.selection-marker {
+  position: absolute;
+  outline: 2px solid #04b6df;
+  outline-offset: -2px;
+  box-sizing: border-box;
+}
+.selection-marker span {
+  display: inline-block;
+  color: #061320;
+  background: #9ce9ff;
+  padding: 0.12rem 0.25rem;
+  font:
+    600 12px system-ui,
+    sans-serif;
+}
+.selection-marker.stale {
+  outline-style: dashed;
+  opacity: 0.65;
+}
+.selection-marker.pending {
+  background: rgba(4, 182, 223, 0.15);
+}

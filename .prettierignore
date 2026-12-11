@@ -5,3 +5,5 @@ out/
 **/package-lock.json
 *.vsix
 LICENSE
+
+**/lumorca-bridge.js
