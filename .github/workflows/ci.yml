@@ -27,7 +27,17 @@ jobs:
         working-directory: samples/vite
       - run: npm audit
         working-directory: samples/vite
-      - run: npm run test:provenance
+      - name: Test source provenance
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! npm run test:provenance 2>&1 | tee "$RUNNER_TEMP/lumorca-provenance.log"; then
+            details=$(tail -n 45 "$RUNNER_TEMP/lumorca-provenance.log" | tr -d '\r')
+            details=${details//%/%25}
+            details=${details//$'\n'/%0A}
+            printf '::error title=Source provenance test failed::%s\n' "$details"
+            exit 1
+          fi
       - run: npm run samples:bridge
       - run: npm run build
         working-directory: samples/vite

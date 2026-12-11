@@ -37,7 +37,7 @@ test("JSX and TSX provenance are served in dev, refreshed after edits, and exclu
   const require = createRequire(
     new URL("../vite/package.json", import.meta.url),
   );
-  const { build, createServer } = await import(
+  const { build, createServer, normalizePath } = await import(
     pathToFileURL(require.resolve("vite")).href
   );
   const { default: react } = await import(
@@ -49,8 +49,10 @@ test("JSX and TSX provenance are served in dev, refreshed after edits, and exclu
     plugins: [proof.plugin, react()],
     resolve: {
       alias: {
-        react: dirname(require.resolve("react/package.json")),
-        "react-dom": dirname(require.resolve("react-dom/package.json")),
+        react: normalizePath(dirname(require.resolve("react/package.json"))),
+        "react-dom": normalizePath(
+          dirname(require.resolve("react-dom/package.json")),
+        ),
       },
     },
   });
