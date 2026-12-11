@@ -50,10 +50,16 @@ async function run() {
           env: { ...process.env, LUMORCA_TEST_VITE_URL: viteUrl },
         },
       );
-      editor.once("error", reject);
+      editor.once("error", (error) => {
+        process.exitCode = 1;
+        reject(error);
+      });
       editor.once("close", (code, signal) => {
         if (code === 0) resolve();
-        else reject(new Error(`VS Code exited with ${code ?? signal}`));
+        else {
+          process.exitCode = 1;
+          reject(new Error(`VS Code exited with ${code ?? signal}`));
+        }
       });
     });
   } finally {

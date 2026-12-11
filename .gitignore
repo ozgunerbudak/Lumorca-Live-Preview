@@ -6,3 +6,5 @@ samples/vite/dist/
 
 /samples/static/lumorca-bridge.js
 /samples/vite/lumorca-bridge.js
+
+/samples/vite/.lumorca-provenance-*/

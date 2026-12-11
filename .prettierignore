@@ -7,3 +7,5 @@ out/
 LICENSE
 
 **/lumorca-bridge.js
+
+samples/vite/.lumorca-provenance-*/

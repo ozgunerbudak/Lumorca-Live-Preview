@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -28,7 +27,9 @@ test("static annotations resolve to real source lines and outside paths yield no
 });
 
 test("JSX and TSX provenance are served in dev, refreshed after edits, and excluded from production", async (t) => {
-  const root = await mkdtemp(join(tmpdir(), "lumorca-provenance-"));
+  // Keep the test on the checkout volume. Windows runners expose TEMP using a
+  // short-name alias that Vite can reject as a distinct filesystem root.
+  const root = await mkdtemp(join(fixture, "../vite/.lumorca-provenance-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const name of ["index.html", "main.jsx", "revenue.tsx"])
     await cp(join(fixture, name), join(root, name));
@@ -37,7 +38,7 @@ test("JSX and TSX provenance are served in dev, refreshed after edits, and exclu
   const require = createRequire(
     new URL("../vite/package.json", import.meta.url),
   );
-  const { build, createServer, normalizePath } = await import(
+  const { build, createServer } = await import(
     pathToFileURL(require.resolve("vite")).href
   );
   const { default: react } = await import(
@@ -47,14 +48,6 @@ test("JSX and TSX provenance are served in dev, refreshed after edits, and exclu
     root,
     configFile: false,
     plugins: [proof.plugin, react()],
-    resolve: {
-      alias: {
-        react: normalizePath(dirname(require.resolve("react/package.json"))),
-        "react-dom": normalizePath(
-          dirname(require.resolve("react-dom/package.json")),
-        ),
-      },
-    },
   });
   const dev = await createServer({
     ...options(),
