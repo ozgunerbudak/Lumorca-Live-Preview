@@ -314,7 +314,7 @@ interface OwnedServer {
   dispose(): void;
 }
 
-class PreviewSession {
+export class PreviewSession {
   private readonly panel: vscode.WebviewPanel;
   private readonly subscriptions: vscode.Disposable[] = [];
   private readonly abort = new AbortController();
