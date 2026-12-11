@@ -23,14 +23,16 @@ Static previews reload after relevant saves. Vite previews use native HMR when t
 
 ## Visual feedback and coding-agent handoff
 
-1. Open **Visual feedback** in a live preview. Choose **Select region** to drag over an area, or enter its X, Y, width and height in CSS pixels. This works with existing local previews without a bridge.
-2. To select DOM elements, first opt in from the application, then choose **Enable element selection** in Lumorca. Hover to see the target and click to add a numbered selection. Press Escape to return to application interaction. Regions and elements can be combined in one request.
+1. Open **Visual feedback** in a live preview. Choose **Select region** to drag over an area, or enter its X, Y, width and height in CSS pixels. This works with existing local previews without a bridge. Region width and height can be as small as one CSS pixel.
+2. To select DOM elements, first opt in from the application, then choose **Enable element selection** in Lumorca. Hover and click, or use Tab and Shift+Tab to move between targets and Enter or Space to select. Press Escape to restore interaction and return focus to the mode selector. Regions and elements can be combined in one request.
 3. Add an instruction beneath each selection. Use **New request** to work on a separate draft. Edit a region's bounds, remove individual items, or clear the active request. Drafts stay in the open preview. Returning to application interaction conservatively marks saved regions stale.
 4. Open **Review request** and inspect the exact text. Use **Copy Markdown**, then paste it into the coding agent of your choice and decide when to submit it. Check the result in the running preview as your agent changes the application.
 
 ### Opt in to element selection
 
-Run **Lumorca: Export Visual Selection Bridge**, choose a new local file in the development app, and reference it in that app's development page, for example `<script src="lumorca-bridge.js" defer></script>` for static HTML. Keep the script out of production deployments. For Vite, use a server-only HTML transform like the included sample. Lumorca does not modify application files or rewrite response headers. If the app's CSP prevents loading the script, continue with regions.
+For a conventional static or Vite root, run **Lumorca: Configure Visual Feedback**. Review the proposed changes in the diff editors before applying them. Vite uses a development guard and keeps your Vite configuration intact. Run the command again to review removal of the managed HTML block. Lumorca keeps the bridge file so it cannot remove a script that another page may use.
+
+For custom layouts, run **Lumorca: Export Visual Selection Bridge**, choose a new local file in the development app, and reference it in that app's development page, for example `<script src="lumorca-bridge.js" defer></script>` for static HTML. Keep the script out of production deployments. For Vite, use a server-only HTML transform like the included sample. The manual export creates only the file you choose. Both setup paths keep existing headers and CSP. If the app's CSP prevents loading the script, continue with regions.
 
 For the repository samples, run `npm run samples:bridge` from the repository root. Reopen or refresh the sample before enabling the bridge. The Vite sample loads it only in development. Give important targets a unique `data-lumorca-key="public-element-key"` so a compatible HMR replacement can keep its marker. Optionally set `data-lumorca-route="public-route-label"` on the document root. Use public labels and keep secrets out of these attributes. Use `data-lumorca-private` to exclude a subtree from element selection.
 

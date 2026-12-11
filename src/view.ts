@@ -60,7 +60,7 @@ export function render(
         <option value="element" disabled>Select element</option>
       </select></label>
       <button id="enable-bridge" type="button" disabled>Enable element selection</button>
-      <p id="bridge-help">Element mode uses a bridge you install in the previewed app. Only selected geometry and limited metadata are collected.</p>
+      <p id="bridge-help">Element mode uses a bridge you install in the previewed app. Run Lumorca: Configure Visual Feedback for guided setup. Only selected geometry and limited metadata are collected.</p>
       <p id="feedback-status" role="status"></p>
     </fieldset>
     <form id="region-editor" hidden>

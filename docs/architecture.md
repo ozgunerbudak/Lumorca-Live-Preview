@@ -22,3 +22,9 @@ The overlay measures its own viewport and reverses fit scaling for regions. It h
 The bridge captures trusted selection gestures while element mode is active. It sends an opaque handle, tag, rectangle, filtered CSS, and optional public author annotations. The shell renders pointer-transparent numbered markers. DOM observers and viewport events remeasure active selections. An unambiguous same-key, same-tag replacement can rebind on the same route. An ambiguous, absent or navigated target is stale. Region bounds are viewport-relative snapshots, so changes in dimensions or returning to app interaction can invalidate alignment.
 
 Drafts and instructions stay in the Webview's memory. Review freezes the Markdown snapshot for one explicit clipboard operation at a time. A failed clipboard write can be retried or copied manually. Lumorca does not install, invoke, or send a request to an agent.
+
+## Guided setup
+
+The configure command detects conventional root HTML and Vite projects and shows before/after snapshots in VS Code diff editors. It checks saved contents and dirty editor state again after approval. Setup stages files on the project filesystem, creates a new asset exclusively and replaces only the reviewed HTML with a staged rename. If installation stops after asset creation, the original HTML remains valid and the inert asset can be reused on retry. Removal deletes only the intact marker block from the reviewed HTML. The asset is retained to avoid breaking unrelated user references. The Vite guard is evaluated at build time, with existing Vite configuration, CSP and development scripts preserved.
+
+Source provenance is a separate experiment. The runtime bridge does not resolve paths or source locations. See [source provenance feasibility](source-provenance.md).

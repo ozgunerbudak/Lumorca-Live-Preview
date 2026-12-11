@@ -53,6 +53,22 @@ const LumorcaVisualModel = (() => {
     };
   }
 
+  function dragRegion(start, end, bounds, viewport) {
+    const dx = Math.abs(end.x - start.x);
+    const dy = Math.abs(end.y - start.y);
+    if (!(dx > 0 && dy > 0 && viewport.width > 0 && viewport.height > 0))
+      return;
+    // Measure intent in displayed pixels so fitting the preview does not amplify pointer jitter.
+    if (
+      Math.hypot(
+        (dx * bounds.width) / viewport.width,
+        (dy * bounds.height) / viewport.height,
+      ) < 4
+    )
+      return;
+    return region(start, end, viewport);
+  }
+
   function point(clientX, clientY, bounds, viewport) {
     if (!(bounds.width > 0 && bounds.height > 0)) return { x: 0, y: 0 };
     return {
@@ -182,6 +198,7 @@ const LumorcaVisualModel = (() => {
     addSelection,
     stale,
     region,
+    dragRegion,
     point,
     fromFrame,
     markdown,

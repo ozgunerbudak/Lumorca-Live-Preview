@@ -57,6 +57,10 @@
       {
         "command": "lumorca.exportBridge",
         "title": "Lumorca: Export Visual Selection Bridge"
+      },
+      {
+        "command": "lumorca.configureVisualFeedback",
+        "title": "Lumorca: Configure Visual Feedback"
       }
     ],
     "configuration": {
@@ -91,12 +95,13 @@
     "lint": "eslint src test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run build && node --test out/test/core.test.js out/test/visual.test.js",
+    "test": "npm run build && node --test out/test/core.test.js out/test/visual.test.js out/test/configuration.test.js",
     "test:integration": "npm run samples:bridge && npm run build && node out/test/integration/launch.js",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "vscode:prepublish": "npm run build",
     "package": "vsce package --no-dependencies",
-    "samples:bridge": "node scripts-copy-bridge.cjs"
+    "samples:bridge": "node scripts-copy-bridge.cjs",
+    "test:provenance": "node --test samples/provenance/provenance.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

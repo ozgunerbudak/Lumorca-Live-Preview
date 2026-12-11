@@ -26,6 +26,8 @@ export async function visualFixture(
       await until(() => mode.value === "element", "opt-in bridge handshake");
       const markerBefore = get("selections").childElementCount;
       const iframe = get<HTMLIFrameElement>("preview");
+      if (document.activeElement !== iframe)
+        throw new Error("Element mode did not focus the frame");
       // Page-window messages cannot inject metadata. Only the negotiated port is accepted.
       window.dispatchEvent(
         new MessageEvent("message", {
@@ -78,7 +80,12 @@ export async function visualFixture(
           isPrimary: true,
           pointerId: 1,
           button: 0,
-          clientX: bounds.left + bounds.width * fraction,
+          clientX:
+            bounds.left +
+            bounds.width * 0.1 +
+            (fraction === 0.1
+              ? 0
+              : bounds.width / get<HTMLIFrameElement>("preview").offsetWidth),
           clientY: bounds.top + bounds.height * fraction,
         }),
       );
@@ -131,6 +138,8 @@ export async function visualFixture(
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", cancelable: true }),
     );
+    if (document.activeElement !== mode)
+      throw new Error("Escape did not return focus to the mode selector");
     if (String(mode.value) !== "interact")
       throw new Error("Escape did not restore interact mode");
     if (!get("selections").textContent?.includes("stale snapshot"))

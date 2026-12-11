@@ -10,4 +10,4 @@ The uninstrumented preview records only frame-relative region geometry. Element 
 
 The bridge excludes input controls, editable and hidden content, nested frames, canvas, video and `data-lumorca-private` subtrees. It omits text, form values, credentials, cookies, storage, raw URLs, source, screenshots and arbitrary HTML or CSS. Public `data-lumorca-key` and `data-lumorca-route` labels and geometric and style fields can still reveal information about the app. Review the Markdown before selecting Copy. System clipboard history and sync are outside Lumorca's control.
 
-The bridge export command writes a new file only after the user chooses a destination. Lumorca does not edit the app's HTML or development configuration. Drafts remain in memory, and the extension sends no data directly to a coding agent.
+The bridge export command writes a new file only after the user chooses a destination. Guided setup previews the exact HTML and bridge changes and writes them only after explicit approval. It never overwrites an unrelated bridge or edits Vite configuration. Drafts remain in memory, and the extension sends no data directly to a coding agent.

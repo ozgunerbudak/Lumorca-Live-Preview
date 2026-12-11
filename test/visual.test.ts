@@ -31,6 +31,12 @@ type Model = {
     bounds: { left: number; top: number; width: number; height: number },
     viewport: Region["viewport"],
   ): { x: number; y: number };
+  dragRegion(
+    start: { x: number; y: number },
+    end: { x: number; y: number },
+    bounds: { width: number; height: number },
+    viewport: Region["viewport"],
+  ): Region | undefined;
   stale(drafts: Draft[], kind?: string): void;
   markdown(draft: Draft): string | undefined;
   fromFrame(input: unknown): unknown;
@@ -267,4 +273,143 @@ test("bridge rejects foreign parents, gates gestures, rebinds compatible DOM rep
   handlers.get("pagehide")?.({});
   assert(closed && disconnected && !listeners);
   assert.equal(click(replacement), false);
+});
+
+test("thin drag regions survive fractional fit scaling without accepting zero area or pointer jitter", async () => {
+  const { point, dragRegion } = await model();
+  const viewport = { width: 400, height: 800 };
+  const bounds = { left: 17, top: 29, width: 150, height: 300 };
+  const at = (x: number, y: number) =>
+    point(17 + x * 0.375, 29 + y * 0.375, bounds, viewport);
+  const start = at(10, 12);
+  assert.equal(dragRegion(start, at(11, 112), bounds, viewport)?.rect.width, 1);
+  assert.equal(
+    dragRegion(at(110, 13), start, bounds, viewport)?.rect.height,
+    1,
+  );
+  assert.equal(dragRegion(start, at(10, 112), bounds, viewport), undefined);
+  assert.equal(dragRegion(start, at(110, 12), bounds, viewport), undefined);
+  assert.equal(dragRegion(start, at(12, 14), bounds, viewport), undefined);
+  assert.equal(dragRegion(start, start, bounds, viewport), undefined);
+});
+
+test("bridge keyboard navigation stays in selection mode, wraps, skips private targets and restores interaction on Escape", async () => {
+  const events = new Map<string, (event: Record<string, unknown>) => void>();
+  const messages: Record<string, unknown>[] = [];
+  const parent = {};
+  const scroll: string[] = [];
+  const overlay = new Set();
+  class Target {
+    isConnected = true;
+    localName = "button";
+    constructor(
+      readonly key: string,
+      readonly hidden = false,
+    ) {}
+    closest() {
+      return this.hidden ? this : undefined;
+    }
+    getClientRects() {
+      return [this.getBoundingClientRect()];
+    }
+    getBoundingClientRect() {
+      return { x: 4, y: 5, width: 20, height: 12 };
+    }
+    getAttribute() {
+      return this.key;
+    }
+    scrollIntoView() {
+      scroll.push(this.key);
+    }
+  }
+  const first = new Target("first");
+  const last = new Target("last");
+  const nodes = [first, new Target("private", true), last];
+  const port: {
+    postMessage: (value: Record<string, unknown>) => number;
+    onmessage?: (event: { data: { type: string; active: boolean } }) => void;
+  } = {
+    postMessage: (value) => messages.push(value),
+  };
+  runInNewContext(await readFile("media/bridge.js", "utf8"), {
+    window: {
+      parent,
+      addEventListener: (
+        type: string,
+        fn: (event: Record<string, unknown>) => void,
+      ) => events.set(type, fn),
+    },
+    document: {
+      documentElement: {
+        append: (node: unknown) => overlay.add(node),
+        getAttribute: () => null,
+      },
+      querySelectorAll: (selector: string) =>
+        selector === "body *"
+          ? nodes
+          : nodes.filter((node) => selector.includes(`"${node.key}"`)),
+      createElement: () => {
+        const node = {
+          style: {},
+          textContent: "",
+          setAttribute() {},
+          remove: () => overlay.delete(node),
+        };
+        return node;
+      },
+    },
+    location: { pathname: "/", search: "", hash: "" },
+    Element: Target,
+    getComputedStyle: () => ({ visibility: "visible" }),
+    setTimeout,
+    clearTimeout,
+    setInterval: () => 1,
+    clearInterval() {},
+    MutationObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+  });
+  events.get("message")?.({
+    source: parent,
+    origin: "vscode-webview://test",
+    data: { type: "lumorca:connect", version: 1 },
+    ports: [port],
+  });
+  messages.shift();
+  port.onmessage?.({ data: { type: "mode", active: true } });
+  const key = (value: string, shiftKey = false, repeat = false) => {
+    let stopped = false;
+    events.get("keydown")?.({
+      type: "keydown",
+      key: value,
+      shiftKey,
+      repeat,
+      target: {},
+      isTrusted: true,
+      cancelable: true,
+      stopImmediatePropagation() {
+        stopped = true;
+      },
+      preventDefault() {},
+    });
+    return stopped;
+  };
+  assert(key("Tab"));
+  assert.equal(overlay.size, 2);
+  assert(key("Enter"));
+  assert(key("Enter", false, true));
+  assert(key("Tab", true));
+  assert(key(" "));
+  assert(key("Tab"));
+  assert.deepEqual(scroll, ["first", "last", "first"]);
+  assert.deepEqual(
+    messages.map((item) => item.key),
+    ["first", "last"],
+  );
+  assert(key("Escape"));
+  assert.equal(messages.at(-1)?.type, "exit");
+  assert.equal(overlay.size, 0);
+  assert.equal(key("Tab"), false);
+  assert.equal(key(" "), false);
 });

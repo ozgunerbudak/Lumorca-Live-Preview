@@ -12,3 +12,5 @@ Local desktop preview, static and Vite support, responsive viewports, sample pro
 - Add support for other dev servers after verifying their startup and HMR behavior.
 - Evaluate explicit, privacy-reviewed source provenance and optional screenshot attachments separately.
 - Reassess supported, versioned agent prefill or submission contracts before implementing an optional adapter.
+
+Source provenance has a local proof of concept. The next step is to prove selected-node integrity and production-grade mapping boundaries before exposing any references in agent prompts. See [the feasibility report](source-provenance.md).

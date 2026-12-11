@@ -193,13 +193,14 @@ function LumorcaFeedback(frame, vscode, nonce) {
     start = pending = pointer = undefined;
     if (mode === "region") resetRegion();
     emit({ type: "mode", active: mode === "element" });
+    if (mode === "element") frame.focus();
     status.textContent =
       description ??
       {
         interact: "Interact with the application.",
         region: "Drag on the preview or enter region coordinates.",
         element:
-          "Hover and click an element. Press Escape to return to interaction.",
+          "Hover and click, or use Tab and Shift+Tab to move between elements. Press Enter or Space to select and Escape to exit.",
       }[mode];
     redraw();
   }
@@ -233,35 +234,23 @@ function LumorcaFeedback(frame, vscode, nonce) {
       surface.getBoundingClientRect(),
       viewport,
     );
-    pending = model.region(start, start, viewport);
+    pending = undefined;
     redraw();
   });
   surface.addEventListener("pointermove", (event) => {
     if (!start || event.pointerId !== pointer) return;
-    pending = model.region(
-      start,
-      model.point(
-        event.clientX,
-        event.clientY,
-        surface.getBoundingClientRect(),
-        viewport,
-      ),
-      viewport,
-    );
+    const bounds = surface.getBoundingClientRect();
+    const end = model.point(event.clientX, event.clientY, bounds, viewport);
+    pending = model.dragRegion(start, end, bounds, viewport);
     redraw();
   });
   surface.addEventListener("pointerup", (event) => {
     if (!start || event.pointerId !== pointer) return;
-    const end = model.point(
-      event.clientX,
-      event.clientY,
-      surface.getBoundingClientRect(),
-      viewport,
-    );
-    const from = start;
+    const bounds = surface.getBoundingClientRect();
+    const end = model.point(event.clientX, event.clientY, bounds, viewport);
+    const selection = model.dragRegion(start, end, bounds, viewport);
     start = pending = pointer = undefined;
-    if (Math.abs(from.x - end.x) >= 2 && Math.abs(from.y - end.y) >= 2)
-      add(model.region(from, end, viewport));
+    if (selection) add(selection);
     redraw();
   });
   for (const event of ["pointercancel", "lostpointercapture"]) {
@@ -349,7 +338,10 @@ function LumorcaFeedback(frame, vscode, nonce) {
             ),
           );
           if (duplicate) return;
-          if (mode !== "element" || !add({ ...item, generation: current }))
+          if (
+            mode !== "element" ||
+            !add({ ...item, generation: current }, false)
+          )
             emit({ type: "forget", handle: item.handle });
         } else {
           for (const entry of drafts) {

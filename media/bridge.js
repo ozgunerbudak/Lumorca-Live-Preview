@@ -12,6 +12,8 @@
   let routePoll;
   let lastRoute;
   let hover;
+  let keyboardTarget;
+  let announcement;
   let nextHandle = 1;
   const tracked = new Map();
 
@@ -25,6 +27,11 @@
       element.isConnected &&
       !element.closest(excluded) &&
       element.getClientRects().length > 0 &&
+      (element.checkVisibility?.({
+        opacityProperty: true,
+        visibilityProperty: true,
+      }) ??
+        true) &&
       getComputedStyle(element).visibility === "visible"
     );
   }
@@ -53,6 +60,70 @@
       height: `${height}px`,
     });
     document.documentElement.append(hover);
+  }
+
+  function clearTarget() {
+    keyboardTarget = undefined;
+    announcement?.remove();
+    announcement = undefined;
+    draw(undefined);
+  }
+
+  function announce(text) {
+    if (!announcement) {
+      announcement = document.createElement("div");
+      announcement.setAttribute("role", "status");
+      announcement.setAttribute("data-lumorca-private", "");
+      Object.assign(announcement.style, {
+        position: "fixed",
+        width: "1px",
+        height: "1px",
+        clipPath: "inset(50%)",
+        overflow: "hidden",
+        whiteSpace: "nowrap",
+      });
+      document.documentElement.append(announcement);
+      const current = announcement;
+      // Give assistive technology a chance to register the live region.
+      setTimeout(() => {
+        if (announcement === current && !current.textContent)
+          current.textContent = text;
+      }, 0);
+      return;
+    }
+    announcement.textContent = text;
+  }
+
+  function navigateTarget(backward, focused) {
+    const candidates = Array.from(document.querySelectorAll("body *")).filter(
+      (element) => {
+        if (!eligible(element)) return false;
+        const { width, height } = bounds(element);
+        return width > 0 && height > 0;
+      },
+    );
+    if (!candidates.length) {
+      clearTarget();
+      announce("No selectable elements on this page.");
+      return;
+    }
+    const index = candidates.indexOf(keyboardTarget ?? focused);
+    const next =
+      index === -1
+        ? backward
+          ? candidates.length - 1
+          : 0
+        : (index + (backward ? -1 : 1) + candidates.length) % candidates.length;
+    keyboardTarget = candidates[next];
+    keyboardTarget.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+      behavior: "instant",
+    });
+    draw(keyboardTarget);
+    announce(
+      `Target ${next + 1} of ${candidates.length}, ${keyboardTarget.localName}. Enter or Space to select. Escape to exit.`,
+    );
   }
 
   function unique(key) {
@@ -129,27 +200,41 @@
     const element = event.target;
     event.stopImmediatePropagation();
     if (event.cancelable) event.preventDefault();
-    if (event.type === "pointermove")
+    if (event.type === "pointermove") {
+      keyboardTarget = undefined;
       draw(eligible(element) ? element : undefined);
-    if (event.type === "pointerout") draw(undefined);
+    }
+    if (event.type === "pointerout" && !keyboardTarget) draw(undefined);
     if (event.type === "click") {
-      draw(undefined);
+      clearTarget();
       pick(element);
     }
     if (event.type === "keydown") {
-      if (event.key === "Escape" || event.key === "Tab") {
+      if (event.key === "Escape") {
         active = false;
-        draw(undefined);
+        clearTarget();
         channel?.postMessage({ type: "exit" });
-      } else if (event.key === "Enter" || event.key === " ") {
-        pick(element);
+      } else if (["Tab", "ArrowDown", "ArrowUp"].includes(event.key)) {
+        navigateTarget(
+          event.key === "ArrowUp" || (event.key === "Tab" && event.shiftKey),
+          element,
+        );
+      } else if (
+        (event.key === "Enter" || event.key === " ") &&
+        !event.repeat
+      ) {
+        if (keyboardTarget && !eligible(keyboardTarget)) {
+          navigateTarget(false, element);
+          return;
+        }
+        pick(keyboardTarget ?? element);
       }
     }
   }
 
   function close() {
     active = false;
-    draw(undefined);
+    clearTarget();
     tracked.clear();
     if (due !== undefined) clearTimeout(due);
     due = undefined;
@@ -175,7 +260,7 @@
     channel.onmessage = ({ data }) => {
       if (data?.type === "mode") {
         active = data.active === true;
-        if (!active) draw(undefined);
+        if (!active) clearTarget();
       } else if (data?.type === "forget" && Number.isSafeInteger(data.handle)) {
         tracked.delete(data.handle);
       } else if (data?.type === "measure") {
@@ -228,7 +313,15 @@
     });
   }
   for (const event of ["resize", "scroll", "popstate", "hashchange"]) {
-    window.addEventListener(event, schedule, { capture: true, passive: true });
+    window.addEventListener(
+      event,
+      () => {
+        if (active && keyboardTarget)
+          draw(eligible(keyboardTarget) ? keyboardTarget : undefined);
+        schedule();
+      },
+      { capture: true, passive: true },
+    );
   }
   window.addEventListener("pagehide", close);
 })();

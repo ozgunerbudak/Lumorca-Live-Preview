@@ -22,6 +22,7 @@ export async function run() {
     "lumorca.refresh",
     "lumorca.restart",
     "lumorca.exportBridge",
+    "lumorca.configureVisualFeedback",
   ]) {
     assert(commands.includes(command), `Missing command: ${command}`);
   }
@@ -189,7 +190,10 @@ async function verifyVisualWebview(
     assert.equal(clipboard[0], clipboard[1]);
     assert.match(clipboard[1], /Kartı küçült 🎨/);
     assert.match(clipboard[1], /x 3, y 4, width 35, height 40/);
-    assert.match(clipboard[1], /Selection 2[\s\S]*Menüyü genişlet/);
+    assert.match(
+      clipboard[1],
+      /Selection 2[\s\S]*width 1, height [0-9]+ CSS px[\s\S]*Menüyü genişlet/,
+    );
     console.log(
       `Visual Webview: ${bridge ? "cooperative bridge" : "region fallback"}, region entry, isolated drafts, Unicode review and clipboard retry verified.`,
     );

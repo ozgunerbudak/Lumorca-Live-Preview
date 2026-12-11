@@ -13,6 +13,7 @@ import {
   relevantFile,
 } from "./project";
 import { assertAvailable, PortInUseError, probe, startStatic } from "./server";
+import { configureVisual } from "./configure-visual";
 import { copyVisualRequest, visualCopy } from "./visual-clipboard";
 import { render, type FrameState } from "./view";
 
@@ -40,6 +41,9 @@ export function activate(context: vscode.ExtensionContext) {
     ),
     vscode.commands.registerCommand("lumorca.refresh", () =>
       current.run(() => current.refresh()),
+    ),
+    vscode.commands.registerCommand("lumorca.configureVisualFeedback", () =>
+      current.run(() => configureVisual(context.extensionUri)),
     ),
     vscode.commands.registerCommand("lumorca.exportBridge", () =>
       current.run(() => current.exportBridge()),

@@ -22,3 +22,10 @@ These checks remain for the owner or a Windows reviewer. CI covers the real Webv
 - [ ] Use Narrator and a keyboard to open Visual feedback, switch modes, enter a region, edit per-selection instructions and review a batch. Verify Escape restores normal interaction and focus remains visible throughout.
 - [ ] Copy a reviewed request containing Turkish text and emoji to the actual Windows clipboard. Paste it into your chosen agent, submit it yourself, and observe the resulting changes in the preview. Verify separate drafts keep their own instructions.
 - [ ] Verify a private subtree produces no element context, a server without a bridge falls back to region mode, and closing the panel releases the selection session.
+
+## Guided setup and remediation manual acceptance
+
+- [ ] In clean static and Vite roots, invoke **Lumorca: Configure Visual Feedback**, inspect both diffs, cancel, and confirm neither file changed. Apply on a second run, approve enrollment in the preview, edit unrelated HTML, and remove setup while retaining those edits and the bridge file.
+- [ ] Hold unsaved changes to either proposed file, retry setup, and confirm the command requires a saved revision. Verify a conflicting configuration offers manual instructions and region fallback.
+- [ ] In element mode, use Tab and Shift+Tab to traverse targets, Enter and Space to add two elements, and Escape to return to the mode control. Check highlights, Narrator announcements, normal application interaction after exit, and absence of unintentionally activated links or controls.
+- [ ] Drag one-CSS-pixel-wide and one-CSS-pixel-high rectangles at fractional fit scaling. Verify numeric and pointer geometry agree. A click or exactly zero-area drag produces no item.

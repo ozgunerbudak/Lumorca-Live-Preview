@@ -27,6 +27,7 @@ jobs:
         working-directory: samples/vite
       - run: npm audit
         working-directory: samples/vite
+      - run: npm run test:provenance
       - run: npm run samples:bridge
       - run: npm run build
         working-directory: samples/vite
