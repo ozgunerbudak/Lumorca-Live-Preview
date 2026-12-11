@@ -87,7 +87,12 @@ test("JSX and TSX provenance are served in dev, refreshed after edits, and exclu
     const file = join(root, "revenue.tsx");
     await writeFile(file, "\n" + (await readFile(file, "utf8")));
     assert.equal((await proof.resolve(card)).status, "uncertain");
-    const changed = await read("/revenue.tsx?t=" + Date.now());
+    let changed;
+    for (let attempt = 0; attempt < 20; attempt++) {
+      changed = await read("/revenue.tsx?t=" + Date.now());
+      if ((await proof.resolve(card)).line === 5) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
     assert(
       ids(changed).includes(card),
       "HMR-style source refresh keeps the explicit token",

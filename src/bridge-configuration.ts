@@ -163,6 +163,13 @@ export async function inspectBridge(
         };
   }
 
+  if (entryTags(html).some(([tag]) => /^<base(?:\s|\/?>)/i.test(tag)))
+    return {
+      status: "manual",
+      detail:
+        "This page declares a base URL. Use manual setup to ensure the bridge script resolves to the local development origin.",
+    };
+
   for (const { src, module } of scripts) {
     const name = src.replace(/^\.?\//, "");
     if (/^[\w.-]+\.js$/i.test(name)) {

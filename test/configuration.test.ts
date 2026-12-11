@@ -96,6 +96,11 @@ test("existing bridge references, unexpected files, template layouts and unappro
     ),
   );
   assert.equal((await inspectBridge(root, bridge)).status, "conflict");
+  await writeFile(
+    index,
+    html.replace("<head>", '<head><base href="https://elsewhere.example/">'),
+  );
+  assert.equal((await inspectBridge(root, bridge)).status, "manual");
   await writeFile(index, "<p>No head</p>");
   assert.equal((await inspectBridge(root, bridge)).status, "manual");
   await writeFile(index, html);
