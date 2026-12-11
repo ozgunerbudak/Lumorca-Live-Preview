@@ -189,6 +189,7 @@ async function verifyVisualWebview(
     assert.equal(clipboard[0], clipboard[1]);
     assert.match(clipboard[1], /Kartı küçült 🎨/);
     assert.match(clipboard[1], /x 3, y 4, width 35, height 40/);
+    assert.match(clipboard[1], /Selection 2[\s\S]*Menüyü genişlet/);
     console.log(
       `Visual Webview: ${bridge ? "cooperative bridge" : "region fallback"}, region entry, isolated drafts, Unicode review and clipboard retry verified.`,
     );

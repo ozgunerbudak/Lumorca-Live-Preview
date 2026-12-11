@@ -21,6 +21,21 @@ Choose **Desktop** to fill the panel, **Tablet** for 768 × 1024, **Mobile** for
 
 Static previews reload after relevant saves. Vite previews use native HMR when the app supports it, which can preserve application state. Enable `lumorca.viteReload` when you need debounced full reloads alongside or instead of broken HMR. Full refreshes can reset the page state and return to the entry URL.
 
+## Visual feedback and coding-agent handoff
+
+1. Open **Visual feedback** in a live preview. Choose **Select region** to drag over an area, or enter its X, Y, width and height in CSS pixels. This works with existing local previews without a bridge.
+2. To select DOM elements, first opt in from the application, then choose **Enable element selection** in Lumorca. Hover to see the target and click to add a numbered selection. Press Escape to return to application interaction. Regions and elements can be combined in one request.
+3. Add an instruction beneath each selection. Use **New request** to work on a separate draft. Edit a region's bounds, remove individual items, or clear the active request. Drafts stay in the open preview. Returning to application interaction conservatively marks saved regions stale.
+4. Open **Review request** and inspect the exact text. Use **Copy Markdown**, then paste it into the coding agent of your choice and decide when to submit it. Check the result in the running preview as your agent changes the application.
+
+### Opt in to element selection
+
+Run **Lumorca: Export Visual Selection Bridge**, choose a new local file in the development app, and reference it in that app's development page, for example `<script src="lumorca-bridge.js" defer></script>` for static HTML. Keep the script out of production deployments. For Vite, use a server-only HTML transform like the included sample. Lumorca does not modify application files or rewrite response headers. If the app's CSP prevents loading the script, continue with regions.
+
+For the repository samples, run `npm run samples:bridge` from the repository root. Reopen or refresh the sample before enabling the bridge. The Vite sample loads it only in development. Give important targets a unique `data-lumorca-key="public-element-key"` so a compatible HMR replacement can keep its marker. Optionally set `data-lumorca-route="public-route-label"` on the document root. Use public labels and keep secrets out of these attributes. Use `data-lumorca-private` to exclude a subtree from element selection.
+
+The reviewed export can include the tag, bounds, allowlisted styles and explicit public keys and route labels. Arbitrary DOM text, accessible names, IDs, classes, live URLs, source mappings and screenshots are outside this export. A full navigation ends bridge enrollment and makes existing selections stale. A stale snapshot is still editable and clearly labelled in the review.
+
 ## Settings
 
 | Setting               | Default | Purpose                                                                                  |
@@ -41,6 +56,6 @@ Lumorca runs locally and uses no account, backend, or telemetry. The previewed a
 
 ## Develop and package
 
-Use Node.js 22 or later. Run `npm ci`, `npm run verify`, and `npm run package`. The VS Code integration runner is available via `npm run test:integration` on a graphical desktop. Open `samples/static` or `samples/vite` in the extension development host. For Vite, run `npm ci` in the sample before starting the preview.
+Use Node.js 22 or later. Run `npm ci`, `npm run verify`, and `npm run package`. The VS Code integration runner is available via `npm run test:integration` on a graphical desktop. Open `samples/static` or `samples/vite` in the extension development host. For Vite, run `npm ci` in the sample before starting the preview or running the VS Code integration suite.
 
 [Contributing](CONTRIBUTING.md) · [Release procedure](docs/release.md) · [Roadmap](docs/roadmap.md)

@@ -185,7 +185,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
   function changeMode(next, description) {
     if (!frameReady && next !== "interact") next = "interact";
     if (next === "element" && !ready) next = "region";
-    if (mode === "region" && next === "interact") markStale("region");
+    if (mode === "region" && next !== "region") markStale("region");
     mode = next;
     select.value = mode;
     surface.hidden = mode !== "region";

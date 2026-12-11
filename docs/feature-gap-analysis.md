@@ -2,6 +2,14 @@
 
 ## Visual Selection & Agent Handoff
 
+### V0.1.0 implementation disposition
+
+WP-09 through WP-12 implement region selection, an explicitly enrolled static and Vite bridge, limited element context, best-effort same-route HMR anchoring, independent drafts and reviewed clipboard export. The extension intentionally omits even optional visible text, accessible names, IDs and classes in this phase. Public author keys can provide a stable selector. Public author route labels avoid exposing actual routes. Uninstrumented regions can be marked stale when returning to application interaction or changing viewport geometry.
+
+WP-13 rechecked the contracts. Codex's documented app-server starts a separate managed client session, which is outside this phase. Copilot's partial-query argument remains source-visible without a verified supported third-party contract. Roo Code exports a task API in source, but its upstream repository is archived and this review could not establish a maintained, supported installed-version contract. Cline's CLI requires a separate process and its editor extension exposes no verified supported prefill or submission API. Continue's focus commands and Cursor's CLI do not establish a prepared-chat or submission contract. As a result there is no shipped adapter. [Codex app-server](https://github.com/openai/codex/tree/main/codex-rs/app-server) · [Copilot command source](https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/chat/browser/actions/chatActions.ts) · [Roo archive and latest release](https://github.com/RooCodeInc/Roo-Code/releases/latest) · [Cline documentation](https://github.com/cline/cline) · [Continue commands](https://github.com/continuedev/continue/blob/main/extensions/vscode/package.json)
+
+The capability classifications below describe the original architectural baseline and future work beyond the implemented subset.
+
 ### Release decision
 
 Make **local visual feedback with a reviewed Markdown handoff** a condition for the initial public release. Ship a narrow first version with regions on any supported preview and precise DOM selection on the opt-in static and React/Vite paths. Both paths should support numbered selections and a separate instruction per item. This validates the product's distinguishing workflow without depending on any agent vendor.

@@ -6,3 +6,5 @@
 - Serve static files, connect to loopback servers, and start Vite with explicit approval.
 - Preview responsive CSS viewports and scale them to fit the panel.
 - Reload after file changes or use Vite native HMR.
+- Add visual feedback with scaled region selection and an explicit development-only DOM bridge for static and Vite projects.
+- Add numbered selections, stale states, independent drafts and Unicode Markdown review with explicit clipboard export.

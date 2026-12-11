@@ -62,6 +62,43 @@ export async function visualFixture(
       throw new Error("Region selection did not focus its instruction");
     instruction.value = "Kartı küçült 🎨";
     instruction.dispatchEvent(new Event("input"));
+    const surface = get("region-surface");
+    const bounds = surface.getBoundingClientRect();
+    if (bounds.width < 10 || bounds.height < 10)
+      throw new Error("Region surface is not visible");
+    // Synthetic browser events cover the handlers. Native pointer capture is on the manual checklist.
+    surface.setPointerCapture = () => {};
+    for (const [type, fraction] of [
+      ["pointerdown", 0.1],
+      ["pointermove", 0.4],
+      ["pointerup", 0.4],
+    ] as const) {
+      surface.dispatchEvent(
+        new PointerEvent(type, {
+          isPrimary: true,
+          pointerId: 1,
+          button: 0,
+          clientX: bounds.left + bounds.width * fraction,
+          clientY: bounds.top + bounds.height * fraction,
+        }),
+      );
+    }
+    const items = get("selections");
+    if (items.childElementCount !== 2 || get("markers").childElementCount !== 2)
+      throw new Error("Dragging did not add a second numbered marker");
+    const nextInstruction = items.querySelectorAll("textarea")[1];
+    nextInstruction.value = "Menüyü genişlet.";
+    nextInstruction.dispatchEvent(new Event("input"));
+    const edit = Array.from(items.querySelectorAll("button")).find(
+      (button) => button.textContent === "Edit region 2",
+    );
+    if (!edit) throw new Error("Region edit control missing");
+    edit.click();
+    const x = get<HTMLInputElement>("region-x");
+    x.value = "1";
+    get<HTMLFormElement>("region-editor").requestSubmit();
+    if (items.querySelectorAll("textarea")[1].value !== "Menüyü genişlet.")
+      throw new Error("Changing region bounds lost the instruction");
     get("review-button").click();
     await until(
       () =>
@@ -89,7 +126,7 @@ export async function visualFixture(
     const requests = get<HTMLSelectElement>("draft");
     requests.value = "1";
     requests.dispatchEvent(new Event("change"));
-    if (get("selections").childElementCount !== 1)
+    if (get("selections").childElementCount !== 2)
       throw new Error("Switching drafts lost the original region");
     document.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", cancelable: true }),
@@ -100,6 +137,15 @@ export async function visualFixture(
       throw new Error(
         "Region did not become stale after returning to interaction",
       );
+    const remove = Array.from(items.querySelectorAll("button")).find(
+      (button) => button.textContent === "Remove selection 1",
+    );
+    remove?.click();
+    if (items.querySelector("li")?.value !== 2)
+      throw new Error("Removing a region renumbered the other selection");
+    get("clear-selections").click();
+    if (Number(items.childElementCount) !== 0)
+      throw new Error("Clear selections left a draft entry");
     report();
   } catch (error) {
     report(error instanceof Error ? error.message : String(error));

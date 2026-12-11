@@ -15,6 +15,15 @@ Statik web sitelerini ve Vite uygulamalarını masaüstü VS Code'da kaynak kodu
 
 Masaüstü, tablet, telefon ve özel görünüm boyutları bulunur. **Landscape** yatay görünüm, **Fit to panel** panele sığdırma sağlar. Gösterilen ölçüler CSS pikselidir. Statik önizleme dosyalar kaydedildiğinde yenilenir. Vite, uygulama desteklediğinde HMR kullanır. Tam yenileme gerekirse `lumorca.viteReload` ayarını açın.
 
+## Görsel geri bildirim ve ajanla paylaşım
+
+1. Önizlemede **Visual feedback** panelini açın. **Select region** ile sürükleyerek bölge seçin veya X, Y, genişlik ve yüksekliği CSS pikseli olarak girin. Bölge seçimi köprü gerektirmez.
+2. Öğe seçimi için uygulamanın geliştirme sayfasına köprüyü ekleyin ve **Enable element selection** düğmesine basın. İmleci öğenin üzerinde gezdirin, tıklayarak numaralı seçimi ekleyin. Escape ile normal etkileşime dönün.
+3. Her seçime ayrı bir talimat yazın. **New request** ile bağımsız bir taslak açabilir, bölgeleri yeniden boyutlandırabilir veya seçimleri kaldırabilirsiniz.
+4. **Review request** ile Markdown metnini gözden geçirin. **Copy Markdown** ile kopyalayıp istediğiniz kodlama ajanına kendiniz yapıştırın. Türkçe karakterler ve emoji korunur. Ajanın yaptığı değişiklikleri canlı önizlemede izleyebilirsiniz.
+
+**Lumorca: Export Visual Selection Bridge** komutuyla yeni bir yerel dosya seçin. Köprüyü yalnızca geliştirme sayfasında yükleyin. Depodaki örnekler için depo kökünde `npm run samples:bridge` çalıştırın. Vite örneği köprüyü yalnızca geliştirme sunucusunda yükler. HMR sonrasında eşleşmeyi kolaylaştırmak için öğeye benzersiz ve herkese açık bir `data-lumorca-key` değeri verin. Hassas alt ağaçları `data-lumorca-private` ile hariç tutun. Tam sayfa yenilemesinde köprüyü tekrar etkinleştirin. Eski seçimler taslakta uyarıyla gösterilir.
+
 ## Sorun giderme
 
 - **Proje bulunamadı:** `index.html` veya Vite'ın `package.json` dosyasını içeren klasörü açın.

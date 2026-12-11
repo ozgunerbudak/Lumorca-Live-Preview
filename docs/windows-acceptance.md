@@ -11,3 +11,14 @@ Run these checks in desktop VS Code 1.95 or later on Windows with Node.js 22+ an
 - [ ] Stop the Vite command while leaving the terminal open. Verify the error, then restart and approve the new command. Close the panel and verify its terminal and port are released.
 - [ ] Connect to a manually started loopback server. Stop it and verify the disconnected or error status. Restart it and verify recovery. Close the preview and confirm the independent server stays up.
 - [ ] Confirm Restricted Mode prevents activation and a non-loopback URL is rejected. Try a local page that sends `X-Frame-Options: DENY` and verify that Open in Browser is available.
+
+## Visual feedback manual acceptance
+
+These checks remain for the owner or a Windows reviewer. CI covers the real Webview fixture with static and Vite bridge enrollment, fallback mode, numeric region entry, focus, drafts, Unicode review and simulated clipboard failure. It does not replace the physical-input, assistive-technology or actual clipboard steps below.
+
+- [ ] Open the uninstrumented About page in the static sample. Drag and resize multiple regions at a scaled mobile viewport. Verify marker numbering, position, keyboard coordinate entry, and stale state after interacting or resizing.
+- [ ] Run `npm run samples:bridge`, refresh the static preview, open Visual feedback, and enable the bridge. Hover and click the sample counter. Verify the highlight and number appear without changing the count. Return to Interact and verify the counter works normally.
+- [ ] Select the Vite counter, make a compatible edit in `App.jsx`, and verify the same marker and instruction follow the keyed element while Fast Refresh preserves the app's count. Try duplicate keys, navigation, and a full refresh and check stale status and re-enrollment.
+- [ ] Use Narrator and a keyboard to open Visual feedback, switch modes, enter a region, edit per-selection instructions and review a batch. Verify Escape restores normal interaction and focus remains visible throughout.
+- [ ] Copy a reviewed request containing Turkish text and emoji to the actual Windows clipboard. Paste it into your chosen agent, submit it yourself, and observe the resulting changes in the preview. Verify separate drafts keep their own instructions.
+- [ ] Verify a private subtree produces no element context, a server without a bridge falls back to region mode, and closing the panel releases the selection session.
