@@ -1,7 +1,7 @@
 {
   "name": "lumorca-live-preview",
   "displayName": "Lumorca Live Preview",
-  "description": "Interactive local web previews with responsive viewports inside VS Code.",
+  "description": "%extension.description%",
   "version": "0.1.0",
   "publisher": "lumorca",
   "license": "MIT",
@@ -44,23 +44,23 @@
     "commands": [
       {
         "command": "lumorca.open",
-        "title": "Lumorca: Open Live Preview"
+        "title": "%lumorca.open%"
       },
       {
         "command": "lumorca.refresh",
-        "title": "Lumorca: Refresh Live Preview"
+        "title": "%lumorca.refresh%"
       },
       {
         "command": "lumorca.restart",
-        "title": "Lumorca: Restart Live Preview"
+        "title": "%lumorca.restart%"
       },
       {
         "command": "lumorca.exportBridge",
-        "title": "Lumorca: Export Visual Selection Bridge"
+        "title": "%lumorca.exportBridge%"
       },
       {
         "command": "lumorca.configureVisualFeedback",
-        "title": "Lumorca: Configure Visual Feedback"
+        "title": "%lumorca.configureVisualFeedback%"
       }
     ],
     "configuration": {
@@ -72,19 +72,35 @@
           "maximum": 65535,
           "default": 5173,
           "scope": "machine",
-          "description": "Port requested when starting a Vite development server. Static previews use an available port."
+          "description": "%lumorca.port.description%"
         },
         "lumorca.reloadDelay": {
           "type": "integer",
           "minimum": 50,
           "maximum": 5000,
           "default": 350,
-          "description": "Milliseconds to wait after the last relevant file change before reloading."
+          "description": "%lumorca.reloadDelay.description%"
         },
         "lumorca.viteReload": {
           "type": "boolean",
           "default": false,
-          "description": "Reload on Vite source file changes as a fallback when native HMR is unavailable. Full reloads can reset application state."
+          "description": "%lumorca.viteReload.description%"
+        },
+        "lumorca.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "tr",
+            "en"
+          ],
+          "default": "auto",
+          "scope": "application",
+          "description": "%lumorca.language.description%",
+          "enumDescriptions": [
+            "%lumorca.language.auto%",
+            "%lumorca.language.tr%",
+            "%lumorca.language.en%"
+          ]
         }
       }
     }
@@ -95,13 +111,14 @@
     "lint": "eslint src test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "npm run build && node --test out/test/core.test.js out/test/visual.test.js out/test/configuration.test.js",
+    "test": "npm run build && node --test out/test/core.test.js out/test/visual.test.js out/test/configuration.test.js out/test/platform.test.js",
     "test:integration": "npm run samples:bridge && npm run build && node out/test/integration/launch.js",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "vscode:prepublish": "npm run build",
     "package": "vsce package --no-dependencies",
     "samples:bridge": "node scripts-copy-bridge.cjs",
-    "test:provenance": "node --test samples/provenance/provenance.test.mjs"
+    "test:provenance": "node --test samples/provenance/provenance.test.mjs",
+    "test:platform-proof": "node --test samples/platform-proof/external.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

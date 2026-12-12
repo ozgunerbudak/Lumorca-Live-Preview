@@ -11,3 +11,8 @@
 - Add guided visual feedback setup with reviewed, reversible HTML changes for static and Vite projects.
 - Fix keyboard target navigation and one-CSS-pixel pointer regions.
 - Add an isolated source-provenance experiment with development-only Vite transforms.
+
+- Stabilize logical viewport sizing across the resizable bottom feedback drawer.
+- Add address navigation, safe local redirects, scoped project discovery and explicit framework launch choices.
+- Add Turkish and English interface and request localization.
+- Add Next.js and ASP.NET Core samples and an isolated external-platform provider experiment.

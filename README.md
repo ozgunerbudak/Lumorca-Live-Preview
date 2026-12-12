@@ -17,9 +17,17 @@ Install the VSIX using **Extensions → … → Install from VSIX…**, or run `
 
 Use **Refresh** to reload the configured entry URL, or **Open in Browser** to open that URL externally. Links and forms work inside the preview when they stay on the permitted origin. **Lumorca: Restart Live Preview** restarts an extension-owned server and asks for approval again for Vite. For an existing server, Restart reconnects without stopping the server.
 
-Choose **Desktop** to fill the panel, **Tablet** for 768 × 1024, **Mobile** for 390 × 844, or enter **Custom** dimensions. Landscape places the longer edge horizontally. **Fit to panel** scales presentation while keeping the iframe viewport at the configured CSS dimensions. Browser device APIs, touch, and user-agent emulation are outside this feature.
+Choose **Desktop** for 1440 × 900, **Tablet** for 768 × 1024, **Mobile** for 390 × 844, or enter **Custom** dimensions. Opening the bottom feedback drawer changes the fit scale and leaves the app’s logical viewport and current page in place. Landscape places the longer edge horizontally. **Fit to panel** scales presentation while keeping the iframe viewport at the configured CSS dimensions. Browser device APIs, touch, and user-agent emulation are outside this feature.
 
 Static previews reload after relevant saves. Vite previews use native HMR when the app supports it, which can preserve application state. Enable `lumorca.viteReload` when you need debounced full reloads alongside or instead of broken HMR. Full refreshes can reset the page state and return to the entry URL.
+
+### Discover a server and navigate
+
+Lumorca starts with the project containing the active editor. If several workspace folders are available and the active editor does not identify one, choose the project folder. Select a conventional local URL such as the Next.js port 3000, a candidate from the project, or **Enter a local server address**. Selecting a candidate is explicit. The extension does not scan arbitrary local services.
+
+A supported project can offer an approved launch. The exact command is displayed before execution. For Next.js and supported ASP.NET Core projects, Lumorca reads the reported URL, including a dynamically assigned port. Enter a relative route or approved loopback URL in the toolbar address bar. Local redirects are followed within a five-hop limit, including a Next.js 307 from `/` to `/tr`. The address reflects the resolved preview entry. Navigation initiated inside a cross-origin iframe can remain opaque to the toolbar.
+
+See the [framework verification matrix](docs/frameworks.md) for tested adapters and limitations. Set **Lumorca › Language** to Auto, Turkish, or English. Auto follows the VS Code display language. Generated request labels follow the preview language, and authored instructions remain as entered. VS Code chooses the language of contributed Command Palette and Settings labels.
 
 ## Visual feedback and coding-agent handoff
 

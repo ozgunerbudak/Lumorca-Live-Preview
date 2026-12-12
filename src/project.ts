@@ -2,7 +2,12 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 
 export function localUrl(value: string): URL {
-  const url = new URL(value.trim());
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new Error("Enter an HTTP(S) loopback URL without credentials.");
+  }
   if (
     !["http:", "https:"].includes(url.protocol) ||
     !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
@@ -12,6 +17,18 @@ export function localUrl(value: string): URL {
     throw new Error("Enter an HTTP(S) loopback URL without credentials.");
   }
   return url;
+}
+
+export function previewAddress(value: string, current: URL) {
+  const input = value.trim();
+  if (!input) throw new Error("The entered address is invalid.");
+  const localHost = /^(?:localhost|127\.0\.0\.1|\[::1\])(?=[:/?#]|$)/i;
+  const candidate = localHost.test(input) ? `http://${input}` : input;
+  try {
+    return localUrl(new URL(candidate, current).href);
+  } catch {
+    throw new Error("Enter an HTTP(S) loopback URL without credentials.");
+  }
 }
 
 export function boundedInteger(
@@ -59,7 +76,7 @@ export function relevantFile(path: string): boolean {
     !/(^|[/\\])(?:\.[^/\\]+|node_modules|dist|build|coverage)(?:[/\\]|$)/i.test(
       path,
     ) &&
-    /\.(?:[cm]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|json|svg|png|jpe?g|webp|gif|ico|woff2?|avif|wasm|mdx)$/i.test(
+    /\.(?:[cm]?[jt]sx?|vue|svelte|html?|css|scss|sass|less|json|svg|png|jpe?g|webp|gif|ico|woff2?|avif|wasm|mdx|cs|cshtml|razor)$/i.test(
       path,
     )
   );

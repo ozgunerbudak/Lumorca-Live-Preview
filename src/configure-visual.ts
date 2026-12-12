@@ -1,8 +1,14 @@
+import { discoverProject } from "./frameworks";
+import { ui } from "./locale";
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { applyBridge, inspectBridge } from "./bridge-configuration";
+import {
+  applyBridge,
+  inspectBridge,
+  type Configuration,
+} from "./bridge-configuration";
 
 export async function configureVisual(extension: vscode.Uri) {
   const folders = (vscode.workspace.workspaceFolders ?? []).filter(
@@ -10,7 +16,9 @@ export async function configureVisual(extension: vscode.Uri) {
   );
   if (!folders.length) {
     void vscode.window.showInformationMessage(
-      "Open a local project folder to configure element selection. Regions work without setup.",
+      ui(
+        "Open a local project folder to configure element selection. Regions work without setup.",
+      ),
     );
     return;
   }
@@ -24,7 +32,7 @@ export async function configureVisual(extension: vscode.Uri) {
         description: item.uri.fsPath,
         folder: item,
       })),
-      { placeHolder: "Choose a project for visual feedback" },
+      { placeHolder: ui("Choose a project for visual feedback") },
     );
     folder = picked?.folder;
   }
@@ -34,13 +42,24 @@ export async function configureVisual(extension: vscode.Uri) {
     vscode.Uri.joinPath(extension, "media", "bridge.js").fsPath,
     "utf8",
   );
-  const configuration = await inspectBridge(folder.uri.fsPath, bridge);
+  const project = await discoverProject(
+    folder.uri.fsPath,
+    active?.scheme === "file" ? active.fsPath : undefined,
+  );
+  const configuration: Configuration =
+    project?.framework.feedback === "manual"
+      ? {
+          status: "manual",
+          detail:
+            "This framework uses manual bridge setup. Region selection is available.",
+        }
+      : await inspectBridge(project?.root ?? folder.uri.fsPath, bridge);
   const plan = configuration.plan;
   if (!plan) {
-    const manual = "Manual setup";
+    const manual = ui("Manual setup");
     if (
       (await vscode.window.showInformationMessage(
-        configuration.detail,
+        ui(configuration.detail),
         manual,
       )) === manual
     ) {
@@ -70,7 +89,7 @@ export async function configureVisual(extension: vscode.Uri) {
     );
   if (!allowed())
     throw new Error(
-      "Save the proposed files before reviewing visual feedback setup.",
+      ui("Save the proposed files before reviewing visual feedback setup."),
     );
 
   const choice = await vscode.window.showQuickPick(
@@ -78,15 +97,15 @@ export async function configureVisual(extension: vscode.Uri) {
       {
         label:
           plan.operation === "install"
-            ? "Review bridge setup"
-            : "Review removal of the managed HTML block",
+            ? ui("Review bridge setup")
+            : ui("Review removal of the managed HTML block"),
         description:
           plan.operation === "remove"
-            ? "Keep the bridge file and all other HTML"
-            : "Update index.html and use a local bridge",
+            ? ui("Keep the bridge file and all other HTML")
+            : ui("Update index.html and use a local bridge"),
       },
     ],
-    { placeHolder: configuration.detail },
+    { placeHolder: ui(configuration.detail) },
   );
   if (!choice) return;
 
@@ -117,18 +136,26 @@ export async function configureVisual(extension: vscode.Uri) {
         "vscode.diff",
         a,
         b,
-        `Lumorca setup · ${filename}`,
+        ui("Lumorca setup · {0}", filename),
       );
     };
     if (plan.operation === "install" && plan.existing === undefined)
       await compare("lumorca-feedback.js", "", plan.asset);
     await compare("index.html", plan.html, plan.updated);
     const approve =
-      plan.operation === "install" ? "Apply setup" : "Remove managed block";
+      plan.operation === "install"
+        ? ui("Apply setup")
+        : ui("Remove managed block");
     const description =
       plan.operation === "install"
-        ? `Review the proposed changes for ${folder.name} before applying visual feedback setup.`
-        : `Remove only the reviewed HTML block in ${folder.name}. The bridge file will be kept.`;
+        ? ui(
+            "Review the proposed changes for {0} before applying visual feedback setup.",
+            folder.name,
+          )
+        : ui(
+            "Remove only the reviewed HTML block in {0}. The bridge file will be kept.",
+            folder.name,
+          );
     if (
       (await vscode.window.showInformationMessage(description, approve)) !==
       approve
@@ -137,8 +164,12 @@ export async function configureVisual(extension: vscode.Uri) {
     await applyBridge(plan, allowed);
     void vscode.window.showInformationMessage(
       plan.operation === "install"
-        ? "Visual feedback configured. Refresh the preview and enable element selection."
-        : "Managed visual feedback removed. Region selection remains available.",
+        ? ui(
+            "Visual feedback configured. Refresh the preview and enable element selection.",
+          )
+        : ui(
+            "Managed visual feedback removed. Region selection remains available.",
+          ),
     );
   } finally {
     provider.dispose();

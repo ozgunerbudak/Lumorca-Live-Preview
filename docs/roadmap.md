@@ -14,3 +14,5 @@ Local desktop preview, static and Vite support, responsive viewports, sample pro
 - Reassess supported, versioned agent prefill or submission contracts before implementing an optional adapter.
 
 Source provenance has a local proof of concept. The next step is to prove selected-node integrity and production-grade mapping boundaries before exposing any references in agent prompts. See [the feasibility report](source-provenance.md).
+
+Web adapter coverage expands independently of native and mobile work. Verify real launch and reload behavior for each framework before advertising runtime compatibility. See [framework verification](frameworks.md) and [native/mobile work packages](multiplatform.md).

@@ -1,4 +1,8 @@
 (() => {
+  const t =
+    globalThis.LumorcaText ??
+    ((key, ...values) =>
+      key.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)])));
   const nonce = document.currentScript.nonce;
   const vscode = acquireVsCodeApi();
   const byId = (id) => document.getElementById(id);
@@ -16,6 +20,30 @@
   };
   let loaded = false;
   let target;
+  let requested;
+  let submittedAddress;
+  let logicalSize = "";
+  const address = byId("address");
+  const scaleIndicator = byId("scale");
+  const drawer = byId("feedback");
+  const drawerSize = byId("drawer-size");
+  if (drawerSize) {
+    drawerSize.value = state.drawerSize ?? 32;
+    drawerSize.oninput = () => {
+      state.drawerSize = drawerSize.valueAsNumber;
+      drawer.style.setProperty("--drawer-size", `${state.drawerSize}vh`);
+      vscode.setState(state);
+    };
+    drawer.style.setProperty("--drawer-size", `${drawerSize.value}vh`);
+  }
+  if (address)
+    byId("navigation").onsubmit = (event) => {
+      event.preventDefault();
+      const value = address.value.trim();
+      if (value && value === requested) return;
+      submittedAddress = value;
+      vscode.postMessage({ action: "navigate", nonce, value });
+    };
   const feedback =
     typeof LumorcaFeedback === "function"
       ? LumorcaFeedback(frame, vscode, nonce)
@@ -45,39 +73,42 @@
   }
 
   function layout() {
-    const presets = { tablet: [768, 1024], mobile: [390, 844] };
-    const desktop = state.mode === "desktop";
+    const presets = {
+      desktop: [1440, 900],
+      tablet: [768, 1024],
+      mobile: [390, 844],
+    };
     byId("custom").hidden = state.mode !== "custom";
-    byId("orientation").hidden = desktop;
-    const size = presets[state.mode] || [state.width, state.height];
-    const width = desktop
-      ? stage.clientWidth
-      : state.landscape
-        ? Math.max(...size)
-        : Math.min(...size);
-    const height = desktop
-      ? stage.clientHeight
-      : state.landscape
-        ? Math.min(...size)
-        : Math.max(...size);
-    const scale =
-      desktop || !state.fit
-        ? 1
-        : Math.min(1, stage.clientWidth / width, stage.clientHeight / height);
+    byId("orientation").hidden = state.mode === "desktop";
+    const [naturalWidth, naturalHeight] = presets[state.mode] || [
+      state.width,
+      state.height,
+    ];
+    const rotate = state.mode !== "desktop" && state.landscape;
+    const width = rotate ? naturalHeight : naturalWidth;
+    const height = rotate ? naturalWidth : naturalHeight;
+    const scale = state.fit
+      ? Math.min(1, stage.clientWidth / width, stage.clientHeight / height)
+      : 1;
+    const size = `${width}x${height}`;
+    if (size !== logicalSize) {
+      logicalSize = size;
+      frame.style.width = `${width}px`;
+      frame.style.height = `${height}px`;
+    }
     box.style.width = `${width * scale}px`;
     box.style.height = `${height * scale}px`;
-    frame.style.width = `${width}px`;
-    frame.style.height = `${height}px`;
     frame.style.transform = `scale(${scale})`;
     feedback?.layout(width, height);
-    const label = `${width} × ${height} CSS px`;
+    if (scaleIndicator) scaleIndicator.value = `${Math.round(scale * 100)}%`;
+    const label = t("{0} × {1} CSS px", width, height);
     if (byId("dimensions").value !== label) byId("dimensions").value = label;
   }
 
   function navigate() {
     loaded = false;
     status.hidden = false;
-    status.textContent = "Loading preview…";
+    status.textContent = t("Loading preview…");
     feedback?.navigation(target);
     frame.src = target;
   }
@@ -86,13 +117,21 @@
     if (!target) return;
     loaded = true;
     feedback?.loaded(target);
-    if (status.textContent === "Loading preview…") status.hidden = true;
+    if (status.textContent === t("Loading preview…")) status.hidden = true;
   });
 
   const send = (action) => vscode.postMessage({ action });
   byId("refresh").onclick = () => send("refresh");
   byId("external").onclick = () => send("external");
-  new ResizeObserver(layout).observe(stage);
+  let layoutPending = false;
+  new ResizeObserver(() => {
+    if (layoutPending) return;
+    layoutPending = true;
+    requestAnimationFrame(() => {
+      layoutPending = false;
+      layout();
+    });
+  }).observe(stage);
   window.addEventListener("message", (event) => {
     if (event.source === frame.contentWindow) return;
     const message = event.data;
@@ -100,6 +139,13 @@
     if (message.state === "ready") {
       const changed = target !== message.url;
       target = message.url;
+      requested = target;
+      if (
+        address &&
+        (address !== document.activeElement ||
+          address.value.trim() === submittedAddress)
+      )
+        address.value = target;
       box.hidden = false;
       if (changed || message.reload) navigate();
       else if (loaded) status.hidden = true;

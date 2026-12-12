@@ -41,7 +41,6 @@ input[type="number"] {
   padding: 8px;
 }
 #stage {
-  grid-row: 3;
   overflow: auto;
   min-height: 0;
   background: var(--vscode-editorGroup-emptyBackground);
@@ -144,4 +143,96 @@ iframe {
 }
 .selection-marker.pending {
   background: rgba(4, 182, 223, 0.15);
+}
+
+body {
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+header {
+  background: var(
+    --vscode-editorGroupHeader-tabsBackground,
+    var(--vscode-editor-background)
+  );
+  gap: 6px 10px;
+}
+#navigation {
+  flex: 1 1 240px;
+  display: flex;
+  gap: 4px;
+  min-width: 150px;
+}
+#address {
+  flex: 1;
+  min-width: 0;
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 4px;
+}
+input:not([type="checkbox"], [type="range"]),
+select {
+  min-height: 24px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  padding-inline: 5px;
+}
+:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+#scale,
+#dimensions {
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+#workspace {
+  flex-direction: column;
+  overflow: hidden;
+}
+#stage {
+  min-height: 0;
+  contain: size layout;
+}
+#frame-box {
+  overflow: clip;
+  contain: strict;
+}
+#feedback {
+  flex: 0 0 var(--drawer-size, 32vh);
+  max-height: 70%;
+  border-left: 0;
+  border-top: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  padding: 8px 12px;
+}
+.drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.drawer-heading label {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+.drawer-heading input {
+  width: 80px;
+}
+#feedback fieldset {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+}
+#feedback .hint {
+  color: var(--vscode-descriptionForeground);
+  margin-block: 4px;
+}
+#selections li {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 5px;
+  padding: 5px 8px;
 }

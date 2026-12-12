@@ -28,3 +28,11 @@ Drafts and instructions stay in the Webview's memory. Review freezes the Markdow
 The configure command detects conventional root HTML and Vite projects and shows before/after snapshots in VS Code diff editors. It checks saved contents and dirty editor state again after approval. Setup stages files on the project filesystem, creates a new asset exclusively and replaces only the reviewed HTML with a staged rename. If installation stops after asset creation, the original HTML remains valid and the inert asset can be reused on retry. Removal deletes only the intact marker block from the reviewed HTML. The asset is retained to avoid breaking unrelated user references. The Vite guard is evaluated at build time, with existing Vite configuration, CSP and development scripts preserved.
 
 Source provenance is a separate experiment. The runtime bridge does not resolve paths or source locations. See [source provenance feasibility](source-provenance.md).
+
+## Stable presentation and adapter discovery
+
+The logical iframe viewport is preset or custom. A clipped, size-contained frame box presents its CSS transform at the current fit scale. The bottom drawer occupies editor height. Sizing the drawer cannot change the iframe layout dimensions, navigation URL or DOM identity. Resize observation is batched to one animation frame. The layout and navigation code use separate paths.
+
+The web adapter registry resolves the closest framework root within the chosen workspace. It reads manifests and launch profiles without executing them, reports tool availability and suggests a known loopback address or a launch command for explicit approval. The provider only owns its own terminal. Readiness probes validate every redirect and the final framing headers. The Webview uses an exact-origin CSP. A user-approved navigation or redirect to a different allowed origin resets the Webview so an old origin never acquires broader framing permissions. In-memory drafts are tied to that Webview.
+
+Common provider capabilities, logical regions and lifecycle live in `src/preview-provider.ts`. The DOM bridge and HTTP details stay in the web provider. See [multi-platform feasibility](multiplatform.md).

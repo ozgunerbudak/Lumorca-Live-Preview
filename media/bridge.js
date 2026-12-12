@@ -8,6 +8,7 @@
   let channel;
   let watching;
   let active = false;
+  let turkish = false;
   let due;
   let routePoll;
   let lastRoute;
@@ -104,7 +105,11 @@
     );
     if (!candidates.length) {
       clearTarget();
-      announce("No selectable elements on this page.");
+      announce(
+        turkish
+          ? "Bu sayfada seçilebilecek öğe yok."
+          : "No selectable elements on this page.",
+      );
       return;
     }
     const index = candidates.indexOf(keyboardTarget ?? focused);
@@ -122,7 +127,9 @@
     });
     draw(keyboardTarget);
     announce(
-      `Target ${next + 1} of ${candidates.length}, ${keyboardTarget.localName}. Enter or Space to select. Escape to exit.`,
+      turkish
+        ? `Hedef ${next + 1} / ${candidates.length}, ${keyboardTarget.localName}. Seçmek için Enter veya Boşluk, çıkmak için Escape.`
+        : `Target ${next + 1} of ${candidates.length}, ${keyboardTarget.localName}. Enter or Space to select. Escape to exit.`,
     );
   }
 
@@ -260,6 +267,7 @@
     channel.onmessage = ({ data }) => {
       if (data?.type === "mode") {
         active = data.active === true;
+        turkish = data.language === "tr";
         if (!active) clearTarget();
       } else if (data?.type === "forget" && Number.isSafeInteger(data.handle)) {
         tracked.delete(data.handle);

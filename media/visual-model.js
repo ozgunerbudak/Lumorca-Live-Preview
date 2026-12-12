@@ -139,7 +139,11 @@ const LumorcaVisualModel = (() => {
     };
   }
 
-  function markdown(draft) {
+  function markdown(
+    draft,
+    t = (key, ...values) =>
+      key.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)])),
+  ) {
     if (
       !draft.selections.length ||
       draft.selections.some((item) => !item.instruction.trim())
@@ -147,37 +151,44 @@ const LumorcaVisualModel = (() => {
       return;
     const literal = (value) =>
       value.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|#]/g, "\\$&");
-    const lines = ["# Development task"];
+    const lines = [`# ${t("Development task")}`];
     if (draft.title.trim()) lines.push("", literal(draft.title.trim()));
     for (const item of draft.selections) {
       const { x, y, width, height } = item.rect;
       lines.push(
         "",
-        `## Selection ${item.number} · ${item.kind === "element" ? "Element" : "Region"}`,
+        `## ${t("Selection {0} · {1}", item.number, t(item.kind === "element" ? "Element" : "Region"))}`,
         "",
       );
       if (item.stale)
         lines.push(
-          "- Status: stale snapshot. Confirm the target before applying changes.",
+          `- ${t("Status: stale snapshot. Confirm the target before applying changes.")}`,
         );
       lines.push(
-        `- Bounds: x ${Math.round(x)}, y ${Math.round(y)}, width ${Math.round(width)}, height ${Math.round(height)} CSS px`,
+        `- ${t("Bounds: x {0}, y {1}, width {2}, height {3} CSS px", Math.round(x), Math.round(y), Math.round(width), Math.round(height))}`,
       );
       if (item.kind === "region")
         lines.push(
-          `- Reference viewport: ${item.viewport.width} × ${item.viewport.height} CSS px`,
+          `- ${t("Reference viewport: {0} × {1} CSS px", item.viewport.width, item.viewport.height)}`,
         );
       if (item.kind === "element") {
-        lines.push(`- Tag: \`${item.tag}\``);
+        lines.push(`- ${t("Tag")}: \`${item.tag}\``);
         if (item.key)
-          lines.push(`- Selector: \`[data-lumorca-key="${item.key}"]\``);
+          lines.push(
+            `- ${t("Selector")}: \`[data-lumorca-key="${item.key}"]\``,
+          );
         for (const [key, value] of Object.entries(item.styles))
           lines.push(`- ${key}: \`${value}\``);
       }
       lines.push(
-        `- Route: ${item.route ? literal(item.route) : "unavailable"}`,
+        `- ${t("Route")}: ${item.route ? literal(item.route) : t("unavailable")}`,
       );
-      lines.push("- Source and component: unavailable", "", "Instruction:", "");
+      lines.push(
+        `- ${t("Source and component: unavailable")}`,
+        "",
+        t("Instruction:"),
+        "",
+      );
       lines.push(
         ...item.instruction
           .trim()

@@ -22,6 +22,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      - run: npm run test:platform-proof
       - run: npm audit
       - run: npm ci
         working-directory: samples/vite
@@ -41,6 +42,25 @@ jobs:
       - run: npm run samples:bridge
       - run: npm run build
         working-directory: samples/vite
+      - name: Install Next.js sample
+        run: npm ci
+        working-directory: samples/next
+      - name: Audit Next.js sample
+        run: npm audit
+        working-directory: samples/next
+      - name: Smoke test Next.js
+        run: node out/test/integration/framework-smoke.js next
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Smoke test ASP.NET Core MVC, Razor Pages and Blazor
+        run: |
+          dotnet build samples/dotnet
+          node out/test/integration/framework-smoke.js dotnet
+          dotnet build samples/razor
+          node out/test/integration/framework-smoke.js razor
+          dotnet build samples/blazor
+          node out/test/integration/framework-smoke.js blazor
       - run: npm run test:integration
         if: runner.os == 'Windows'
       - run: npm run package

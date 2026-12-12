@@ -178,7 +178,7 @@ test("probes existing servers, preserves framing policies, and recovers from err
   await assert.rejects(probe(url), /503/);
   outcome = 200;
   await probe(url);
-  await assert.rejects(probe(new URL("/redirect", url)), /302/);
+  await assert.rejects(probe(new URL("/redirect", url)), /loopback/);
   await assert.rejects(probe(new URL("/framing", url)), /restricts embedding/);
   await assert.rejects(probe(new URL("/csp", url)), /restricts embedding/);
   await assert.rejects(probe(url, AbortSignal.abort()), { name: "AbortError" });

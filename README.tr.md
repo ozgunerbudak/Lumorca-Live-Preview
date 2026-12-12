@@ -13,7 +13,13 @@ Statik web sitelerini ve Vite uygulamalarını masaüstü VS Code'da kaynak kodu
 
 **Refresh** giriş sayfasını yeniler. **Open in Browser** aynı adresi harici tarayıcıda açar. **Lumorca: Restart Live Preview** eklentiye ait sunucuyu yeniden başlatır. Mevcut sunucuya bağlanıldığında yeniden bağlanır.
 
-Masaüstü, tablet, telefon ve özel görünüm boyutları bulunur. **Landscape** yatay görünüm, **Fit to panel** panele sığdırma sağlar. Gösterilen ölçüler CSS pikselidir. Statik önizleme dosyalar kaydedildiğinde yenilenir. Vite, uygulama desteklediğinde HMR kullanır. Tam yenileme gerekirse `lumorca.viteReload` ayarını açın.
+Masaüstü 1440 × 900, tablet 768 × 1024, telefon 390 × 844 CSS pikselidir. Özel boyut da girebilirsiniz. Alt geri bildirim çekmecesi açıldığında uygulamanın görünüm alanı sabit kalır ve yalnızca ekrandaki ölçek değişir. **Landscape** yatay görünüm, **Fit to panel** panele sığdırma sağlar. Gösterilen ölçüler CSS pikselidir. Statik önizleme dosyalar kaydedildiğinde yenilenir. Vite, uygulama desteklediğinde HMR kullanır. Tam yenileme gerekirse `lumorca.viteReload` ayarını açın.
+
+## Proje keşfi, gezinme ve dil
+
+Lumorca etkin düzenleyiciden proje kökünü bulur. Next.js için 3000 gibi bilinen yerel adresler, proje kaynaklı adresler ve elle giriş seçeneği sunulur. Sunucu başlatma komutunu çalıştırmadan önce onayınız alınır. Adres çubuğuna yerel bir adres veya göreli rota girebilirsiniz. `/` adresinden `/tr` adresine 307 dahil uygun yerel yönlendirmeler takip edilir.
+
+**Lumorca › Language** ayarı Otomatik, Türkçe veya İngilizce seçeneklerini sunar. Otomatik, VS Code görüntüleme dilini izler. İstek şablonları seçili dili kullanır ve yazdığınız talimatlar olduğu gibi korunur.
 
 ## Görsel geri bildirim ve ajanla paylaşım
 

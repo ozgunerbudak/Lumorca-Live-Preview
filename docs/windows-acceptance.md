@@ -29,3 +29,10 @@ These checks remain for the owner or a Windows reviewer. CI covers the real Webv
 - [ ] Hold unsaved changes to either proposed file, retry setup, and confirm the command requires a saved revision. Verify a conflicting configuration offers manual instructions and region fallback.
 - [ ] In element mode, use Tab and Shift+Tab to traverse targets, Enter and Space to add two elements, and Escape to return to the mode control. Check highlights, Narrator announcements, normal application interaction after exit, and absence of unintentionally activated links or controls.
 - [ ] Drag one-CSS-pixel-wide and one-CSS-pixel-high rectangles at fractional fit scaling. Verify numeric and pointer geometry agree. A click or exactly zero-area drag produces no item.
+
+## Windows owner retest for WP-18–WP-23
+
+- [ ] Open a running Next.js candidate at `/`. Confirm it reaches `/tr` through a 307, then edit the address bar and test the external-browser action.
+- [ ] Use a wide and a narrow editor group. In Desktop mode, open, close and resize the drawer while an app counter has a nonzero value. Verify the app does not flicker or reset and media-query breakpoints remain at 1440 × 900. Repeat on Tablet and Mobile.
+- [ ] Choose Turkish and English in Lumorca Language settings, reopen the preview and check toolbar labels, setup prompts, bridge feedback and the reviewed Markdown. Enter Unicode text in both modes and verify it survives export.
+- [ ] With Next.js and ASP.NET Core samples, decline startup and verify no command runs. Approve startup in a supported shell and verify the reported dynamic loopback URL, HMR where applicable and cleanup of only the owned terminal.

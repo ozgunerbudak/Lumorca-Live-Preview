@@ -124,43 +124,59 @@ export async function startStatic(root: string) {
   };
 }
 
-export async function probe(input: URL, signal?: AbortSignal): Promise<void> {
-  const url = localUrl(input.href);
-  const timeout = AbortSignal.timeout(2000);
+export async function probe(input: URL, signal?: AbortSignal): Promise<URL> {
+  let url = localUrl(input.href);
+  const timeout = AbortSignal.timeout(8000);
   const deadline = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  return new Promise((resolve, reject) => {
-    const get = url.protocol === "https:" ? httpsGet : httpGet;
-    const request = get(url, { signal: deadline, agent: false }, (response) => {
-      response.destroy();
-      const code = response.statusCode ?? 0;
-      if (code < 200 || code >= 300) {
+  const visited = new Set<string>();
+  for (let hop = 0; hop <= 5; hop++) {
+    const requestUrl = new URL(url);
+    requestUrl.hash = "";
+    if (visited.has(requestUrl.href))
+      throw new Error("The local server returned a redirect loop.");
+    visited.add(requestUrl.href);
+    const { code, headers } = await new Promise<{
+      code: number;
+      headers: import("node:http").IncomingHttpHeaders;
+    }>((resolve, reject) => {
+      const get = url.protocol === "https:" ? httpsGet : httpGet;
+      const request = get(
+        url,
+        { signal: deadline, agent: false },
+        (response) => {
+          response.destroy();
+          resolve({
+            code: response.statusCode ?? 0,
+            headers: response.headers,
+          });
+        },
+      );
+      request.on("error", (error) =>
         reject(
-          new Error(
-            `The server returned HTTP ${code}. Enter a directly reachable page URL.`,
-          ),
-        );
-        return;
-      }
-      const frame = response.headers["x-frame-options"];
-      const csp = response.headers["content-security-policy"];
-      if (
-        String(frame ?? "").match(/\b(?:deny|sameorigin)\b/i) ||
-        String(csp ?? "").match(
-          /(?:^|;)\s*frame-ancestors\s+'(?:none|self)'\s*(?:;|$)/i,
-        )
-      ) {
-        reject(new Error("The page restricts embedding. Use Open in Browser."));
-        return;
-      }
-      resolve();
+          timeout.aborted ? new Error("The local server timed out.") : error,
+        ),
+      );
     });
-    request.setTimeout(1800, () =>
-      request.destroy(new Error("The local server timed out.")),
-    );
-    request.on("error", (error) =>
-      reject(
-        timeout.aborted ? new Error("The local server timed out.") : error,
-      ),
-    );
-  });
+    if ([301, 302, 303, 307, 308].includes(code)) {
+      if (!headers.location)
+        throw new Error("The local redirect has no destination.");
+      if (hop === 5)
+        throw new Error("The local server returned too many redirects.");
+      url = localUrl(new URL(headers.location, url).href);
+      continue;
+    }
+    if (code < 200 || code >= 300)
+      throw new Error(`The server returned HTTP ${code}.`);
+    if (
+      String(headers["x-frame-options"] ?? "").match(
+        /\b(?:deny|sameorigin)\b/i,
+      ) ||
+      String(headers["content-security-policy"] ?? "").match(
+        /(?:^|;)\s*frame-ancestors\s+'(?:none|self)'\s*(?:;|$)/i,
+      )
+    )
+      throw new Error("The page restricts embedding. Use Open in Browser.");
+    return url;
+  }
+  throw new Error("The local server returned too many redirects.");
 }

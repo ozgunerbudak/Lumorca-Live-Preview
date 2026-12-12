@@ -1,3 +1,4 @@
+import { messages } from "./i18n";
 export function visualCopy(message: unknown, nonce: string) {
   if (!message || typeof message !== "object") return;
   const {
@@ -14,7 +15,9 @@ export function visualCopy(message: unknown, nonce: string) {
     requestId < 1 ||
     typeof markdown !== "string" ||
     markdown.length > 40000 ||
-    !markdown.startsWith("# Development task\n") ||
+    !Object.values(messages).some((catalog) =>
+      markdown.startsWith(`# ${catalog["Development task"]}\n`),
+    ) ||
     markdown.includes("\0")
   )
     return;

@@ -17,7 +17,30 @@ export async function visualFixture(
     const mode = get<HTMLSelectElement>("selection-mode");
     const enable = get<HTMLButtonElement>("enable-bridge");
     await until(() => !enable.disabled, "frame load");
+    const originalFrame = get<HTMLIFrameElement>("preview");
+    let reloads = 0;
+    originalFrame.addEventListener("load", () => reloads++);
+    const originalSize = [
+      originalFrame.offsetWidth,
+      originalFrame.offsetHeight,
+    ];
+    if (originalSize.join("x") !== "1440x900")
+      throw new Error("Desktop logical viewport is incorrect");
     get("feedback-toggle").click();
+    const drawer = get<HTMLInputElement>("drawer-size");
+    drawer.value = "62";
+    drawer.dispatchEvent(new Event("input"));
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    if (
+      get("preview") !== originalFrame ||
+      reloads !== 0 ||
+      originalFrame.offsetWidth !== 1440 ||
+      originalFrame.offsetHeight !== 900
+    ) {
+      throw new Error("Drawer resizing changed or reloaded the iframe");
+    }
     if (mode !== document.activeElement)
       throw new Error("Feedback switch did not focus the mode selector");
 
@@ -64,6 +87,9 @@ export async function visualFixture(
       throw new Error("Region selection did not focus its instruction");
     instruction.value = "Kartı küçült 🎨";
     instruction.dispatchEvent(new Event("input"));
+    const fit = get<HTMLInputElement>("fit");
+    fit.checked = false;
+    fit.dispatchEvent(new Event("change"));
     const surface = get("region-surface");
     const bounds = surface.getBoundingClientRect();
     if (bounds.width < 10 || bounds.height < 10)

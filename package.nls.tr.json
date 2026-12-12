@@ -1,0 +1,15 @@
+{
+  "lumorca.open": "Lumorca: Canlı Önizlemeyi Aç",
+  "lumorca.refresh": "Lumorca: Canlı Önizlemeyi Yenile",
+  "lumorca.restart": "Lumorca: Canlı Önizlemeyi Yeniden Başlat",
+  "lumorca.exportBridge": "Lumorca: Görsel Seçim Köprüsünü Dışa Aktar",
+  "lumorca.configureVisualFeedback": "Lumorca: Görsel Geri Bildirimi Yapılandır",
+  "lumorca.port.description": "Vite geliştirme sunucusu için istenen port. Statik önizlemeler uygun bir port kullanır.",
+  "lumorca.reloadDelay.description": "Yenilemeden önce ilgili son dosya değişikliğinden itibaren beklenecek milisaniye.",
+  "lumorca.viteReload.description": "Yerleşik HMR kullanılamadığında kaynak dosya değişikliklerinde yenile. Tam yenileme uygulama durumunu sıfırlayabilir.",
+  "lumorca.language.description": "Önizleme ve eklenti iletilerinin dili. Otomatik seçeneği VS Code dilini izler.",
+  "lumorca.language.auto": "VS Code görüntüleme dilini izle.",
+  "lumorca.language.tr": "Türkçe",
+  "lumorca.language.en": "İngilizce",
+  "extension.description": "VS Code içinde uyarlanabilir görünüm alanlarıyla etkileşimli yerel web önizlemeleri."
+}

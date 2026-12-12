@@ -1,6 +1,10 @@
 "use strict";
 
 function LumorcaFeedback(frame, vscode, nonce) {
+  const t =
+    globalThis.LumorcaText ??
+    ((key, ...values) =>
+      key.replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)])));
   const model = LumorcaVisualModel;
   const byId = (id) => document.getElementById(id);
   const panel = byId("feedback");
@@ -97,13 +101,13 @@ function LumorcaFeedback(frame, vscode, nonce) {
       const name = document.createElement("strong");
       name.textContent =
         item.kind === "element"
-          ? `Element · ${item.key ?? item.tag}`
-          : "Region";
+          ? t("Element · {0}", item.key ?? item.tag)
+          : t("Region");
       const state = document.createElement("span");
       state.dataset.selection = String(item.number);
-      state.textContent = item.stale ? " (stale snapshot)" : "";
+      state.textContent = item.stale ? t(" (stale snapshot)") : "";
       const label = document.createElement("label");
-      label.textContent = `Instruction for selection ${item.number}`;
+      label.textContent = t("Instruction for selection {0}", item.number);
       const input = document.createElement("textarea");
       input.rows = 2;
       input.maxLength = model.instructionLimit;
@@ -116,10 +120,10 @@ function LumorcaFeedback(frame, vscode, nonce) {
       row.append(name, state, label);
       if (item.kind === "region")
         row.append(
-          button(`Edit region ${item.number}`, () => editRegion(item)),
+          button(t("Edit region {0}", item.number), () => editRegion(item)),
         );
       row.append(
-        button(`Remove selection ${item.number}`, () => {
+        button(t("Remove selection {0}", item.number), () => {
           forget(item);
           draft.selections = draft.selections.filter(
             (selection) => selection !== item,
@@ -143,7 +147,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       const item = draft.selections.find(
         (entry) => String(entry.number) === label.dataset.selection,
       );
-      const value = item?.stale ? " (stale snapshot)" : "";
+      const value = item?.stale ? t(" (stale snapshot)") : "";
       if (label.textContent !== value) label.textContent = value;
     }
     redraw();
@@ -178,7 +182,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       height: Math.max(1, Math.round(viewport.height / 2)),
     };
     for (const key of fields) byId(`region-${key}`).value = values[key];
-    byId("save-region").textContent = "Add region";
+    byId("save-region").textContent = t("Add region");
     byId("cancel-region").hidden = true;
   }
 
@@ -192,15 +196,20 @@ function LumorcaFeedback(frame, vscode, nonce) {
     form.hidden = mode !== "region";
     start = pending = pointer = undefined;
     if (mode === "region") resetRegion();
-    emit({ type: "mode", active: mode === "element" });
+    emit({
+      type: "mode",
+      active: mode === "element",
+      language: globalThis.LumorcaLocale?.language,
+    });
     if (mode === "element") frame.focus();
     status.textContent =
       description ??
       {
-        interact: "Interact with the application.",
-        region: "Drag on the preview or enter region coordinates.",
-        element:
+        interact: t("Interact with the application."),
+        region: t("Drag on the preview or enter region coordinates."),
+        element: t(
           "Hover and click, or use Tab and Shift+Tab to move between elements. Press Enter or Space to select and Escape to exit.",
+        ),
       }[mode];
     redraw();
   }
@@ -210,14 +219,17 @@ function LumorcaFeedback(frame, vscode, nonce) {
     changeMode("region");
     editing = item;
     for (const key of fields) byId(`region-${key}`).value = item.rect[key];
-    byId("save-region").textContent = `Update region ${item.number}`;
+    byId("save-region").textContent = t("Update region {0}", item.number);
     byId("cancel-region").hidden = false;
     byId("region-x").focus();
   }
 
   function add(selection, focus = true) {
     if (!model.addSelection(draft, selection)) {
-      status.textContent = `A request supports up to ${model.limit} selections.`;
+      status.textContent = t(
+        "A request supports up to {0} selections.",
+        model.limit,
+      );
       return false;
     }
     renderList(focus ? draft.next - 1 : undefined);
@@ -275,7 +287,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       x + width > viewport.width ||
       y + height > viewport.height
     ) {
-      status.textContent = "Enter a region within the current viewport.";
+      status.textContent = t("Enter a region within the current viewport.");
       return;
     }
     const selection = model.region(
@@ -304,7 +316,10 @@ function LumorcaFeedback(frame, vscode, nonce) {
     select.options[2].disabled = true;
     bridgeButton.disabled = !frameReady;
     if (mode === "element")
-      changeMode("region", "Page disconnected. Region selection is available.");
+      changeMode(
+        "region",
+        t("Page disconnected. Region selection is available."),
+      );
     markStale("element");
   }
 
@@ -315,7 +330,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
     port = channel.port1;
     const current = generation;
     bridgeButton.disabled = true;
-    status.textContent = "Looking for the app’s opt-in bridge…";
+    status.textContent = t("Looking for the app’s opt-in bridge…");
     port.onmessage = ({ data }) => {
       if (current !== generation) return;
       if (data?.type === "ready" && data.version === 1 && !ready) {
@@ -377,7 +392,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       closeBridge();
       changeMode(
         "region",
-        "The bridge could not connect. Region selection is available.",
+        t("The bridge could not connect. Region selection is available."),
       );
       return;
     }
@@ -385,7 +400,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       closeBridge();
       changeMode(
         "region",
-        "No compatible bridge responded. Region selection is available.",
+        t("No compatible bridge responded. Region selection is available."),
       );
     }, 1400);
   }
@@ -417,7 +432,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
       option.value = entry.number;
       option.textContent = entry.title.trim()
         ? `${entry.number}. ${entry.title.trim()}`
-        : `Request ${entry.number}`;
+        : t("Request {0}", entry.number);
       selector.append(option);
     }
     selector.value = draft.number;
@@ -437,7 +452,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
     draft.title = event.target.value;
     byId("draft").selectedOptions[0].textContent = draft.title.trim()
       ? `${draft.number}. ${draft.title.trim()}`
-      : `Request ${draft.number}`;
+      : t("Request {0}", draft.number);
     closeReview();
   };
   byId("new-draft").onclick = () => {
@@ -463,10 +478,11 @@ function LumorcaFeedback(frame, vscode, nonce) {
     select.focus();
   };
   byId("review-button").onclick = () => {
-    exported = model.markdown(draft);
+    exported = model.markdown(draft, t);
     if (!exported) {
-      status.textContent =
-        "Enter an instruction for every selection before reviewing.";
+      status.textContent = t(
+        "Enter an instruction for every selection before reviewing.",
+      );
       return;
     }
     output.value = exported;
@@ -480,7 +496,7 @@ function LumorcaFeedback(frame, vscode, nonce) {
     if (!exported || review.hidden || waitingForCopy !== undefined) return;
     waitingForCopy = ++copyId;
     copy.disabled = true;
-    byId("copy-status").textContent = "Copying…";
+    byId("copy-status").textContent = t("Copying…");
     vscode.postMessage({
       action: "copyVisualRequest",
       nonce,
@@ -501,8 +517,8 @@ function LumorcaFeedback(frame, vscode, nonce) {
     copy.disabled = false;
     byId("copy-status").textContent =
       data.ok === true
-        ? "Copied. Paste the request into your coding agent."
-        : "Clipboard write failed. Retry or copy the text manually.";
+        ? t("Copied. Paste the request into your coding agent.")
+        : t("Clipboard write failed. Retry or copy the text manually.");
   });
   window.addEventListener("pagehide", closeBridge);
 
@@ -532,7 +548,9 @@ function LumorcaFeedback(frame, vscode, nonce) {
       frameReady = true;
       select.disabled = false;
       bridgeButton.disabled = false;
-      status.textContent = "Select a region or enable the app’s opt-in bridge.";
+      status.textContent = t(
+        "Select a region or enable the app’s opt-in bridge.",
+      );
       // Approval covers this preview origin, but a reload never resumes selection mode.
     },
     unavailable() {

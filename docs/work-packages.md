@@ -11,3 +11,16 @@ Execution order is WP-16, WP-17, WP-14A, verification, documentation, VSIX and t
 Local verification passed 18 unit and regression tests and two provenance tests, clean installs, TypeScript, lint, formatting, both dependency audits, the Vite production build and VSIX packaging. The Windows workflow also runs the desktop integration suite and uploads the VSIX.
 
 [Verified Linux and Windows run, including the Windows VS Code integration suite and VSIX](https://github.com/ozgunerbudak/Lumorca-Live-Preview/actions/runs/48764549001). Windows initially rejected the provenance fixture under its short-name TEMP path. The successful run creates the fixture on the checkout volume with Vite file serving restrictions enabled. The separate local Linux GUI attempt was blocked by the Electron sandbox helper configuration.
+
+## Windows acceptance remediation
+
+| Package | Implementation and verification gate                                                                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WP-18   | Fixed logical viewport, independent scale and isolated frame sizing. Windows Webview regression checks iframe identity, load count and 1440 × 900 across drawer changes. Owner-app retest remains manual.                       |
+| WP-19   | Address toolbar, scale indicator and resizable bottom feedback drawer, using VS Code theme variables and keyboard controls. Verify narrow and wide physical layouts in the owner checklist.                                     |
+| WP-20   | English and Turkish catalogs, Auto and explicit preferences, localized request headings. Catalog, placeholder and manifest completeness tests.                                                                                  |
+| WP-21   | Workspace-scoped discovery, approved server choices, dynamic report parsing, bounded safe redirects and local address editor. Unit tests cover precedence and policy. Real fixture smoke tests probe dynamic addresses and 307. |
+| WP-22   | Framework registry with distinct static, React/Vite, Next.js, Vue/Vite, Angular, Svelte/Vite and SvelteKit, MVC, Razor Pages and Blazor profiles. Runtime evidence varies by adapter. See the framework matrix.                 |
+| WP-23   | Common capability and lifecycle contracts, native/mobile feasibility matrix and isolated external-owned-process proof. Capture, device input and rendering require separate acceptance.                                         |
+
+See [framework matrix](frameworks.md), [multi-platform feasibility](multiplatform.md) and [Windows owner retest](windows-acceptance.md).

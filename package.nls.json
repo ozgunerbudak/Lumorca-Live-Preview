@@ -1,0 +1,15 @@
+{
+  "lumorca.open": "Lumorca: Open Live Preview",
+  "lumorca.refresh": "Lumorca: Refresh Live Preview",
+  "lumorca.restart": "Lumorca: Restart Live Preview",
+  "lumorca.exportBridge": "Lumorca: Export Visual Selection Bridge",
+  "lumorca.configureVisualFeedback": "Lumorca: Configure Visual Feedback",
+  "lumorca.port.description": "Port requested when starting a Vite development server. Static previews use an available port.",
+  "lumorca.reloadDelay.description": "Milliseconds to wait after the last relevant file change before reloading.",
+  "lumorca.viteReload.description": "Reload on Vite source file changes as a fallback when native HMR is unavailable. Full reloads can reset application state.",
+  "lumorca.language.description": "Language for the preview and extension messages. Auto follows VS Code.",
+  "lumorca.language.auto": "Follow the VS Code display language.",
+  "lumorca.language.tr": "Turkish",
+  "lumorca.language.en": "English",
+  "extension.description": "Interactive local web previews with responsive viewports inside VS Code."
+}

@@ -8,3 +8,12 @@ samples/vite/dist/
 /samples/vite/lumorca-bridge.js
 
 /samples/vite/.lumorca-provenance-*/
+
+/samples/next/.next/
+/samples/dotnet/bin/
+/samples/dotnet/obj/
+
+/samples/razor/bin/
+/samples/razor/obj/
+/samples/blazor/bin/
+/samples/blazor/obj/
