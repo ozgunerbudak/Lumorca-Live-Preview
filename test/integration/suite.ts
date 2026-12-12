@@ -41,7 +41,7 @@ export async function run() {
       new URL("about.html", server.url),
       false,
     );
-    await verifyVisualWebview(extension.extensionUri, server.url, true);
+    await verifyVisualWebview(extension.extensionUri, server.url, true, true);
     const viteUrl = process.env.LUMORCA_TEST_VITE_URL;
     assert(viteUrl, "Vite sample server is available");
     await verifyVisualWebview(extension.extensionUri, new URL(viteUrl), true);
@@ -126,6 +126,7 @@ async function verifyVisualWebview(
   extension: vscode.Uri,
   url: URL,
   bridge: boolean,
+  turkish = false,
 ) {
   const nonce = "visual-integration";
   const panel = vscode.window.createWebviewPanel(
@@ -142,7 +143,7 @@ async function verifyVisualWebview(
     const acquire = globalThis.acquireVsCodeApi;
     globalThis.acquireVsCodeApi = () => {
       const api = acquire();
-      void (${visualFixture.toString()})(${bridge}, (error) => api.postMessage({ report: true, error }));
+      void (${visualFixture.toString()})(${bridge}, ${turkish}, (error) => api.postMessage({ report: true, error }));
       return api;
     };
   </script>`;
@@ -181,7 +182,13 @@ async function verifyVisualWebview(
           });
         }
       });
-      panel.webview.html = render(panel.webview, extension, url, nonce).replace(
+      panel.webview.html = render(
+        panel.webview,
+        extension,
+        url,
+        nonce,
+        turkish ? "tr" : "en",
+      ).replace(
         `<script nonce="${nonce}"`,
         script + `<script nonce="${nonce}"`,
       );
@@ -189,10 +196,17 @@ async function verifyVisualWebview(
     assert.equal(clipboard.length, 2);
     assert.equal(clipboard[0], clipboard[1]);
     assert.match(clipboard[1], /Kartı küçült 🎨/);
-    assert.match(clipboard[1], /x 3, y 4, width 35, height 40/);
     assert.match(
       clipboard[1],
-      /Selection 2[\s\S]*width 1, height [0-9]+ CSS px[\s\S]*Menüyü genişlet/,
+      turkish
+        ? /x 3, y 4, genişlik 35, yükseklik 40/
+        : /x 3, y 4, width 35, height 40/,
+    );
+    assert.match(
+      clipboard[1],
+      turkish
+        ? /Seçim 2[\s\S]*genişlik 1, yükseklik [0-9]+ CSS pikseli[\s\S]*Menüyü genişlet/
+        : /Selection 2[\s\S]*width 1, height [0-9]+ CSS px[\s\S]*Menüyü genişlet/,
     );
     console.log(
       `Visual Webview: ${bridge ? "cooperative bridge" : "region fallback"}, region entry, isolated drafts, Unicode review and clipboard retry verified.`,

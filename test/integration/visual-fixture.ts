@@ -1,6 +1,7 @@
 /** Serialized into the integration test's Webview with its own script nonce. */
 export async function visualFixture(
   bridgeExpected: boolean,
+  turkish: boolean,
   report: (error?: string) => void,
 ) {
   const get = <T extends HTMLElement>(id: string) =>
@@ -14,6 +15,14 @@ export async function visualFixture(
   }
 
   try {
+    const label = (en: string, tr: string) => (turkish ? tr : en);
+    if (
+      document.documentElement.lang !== label("en", "tr") ||
+      get("refresh").textContent?.trim() !== label("⟳ Refresh", "⟳ Yenile")
+    )
+      throw new Error(
+        "Toolbar translation did not match the selected language",
+      );
     const mode = get<HTMLSelectElement>("selection-mode");
     const enable = get<HTMLButtonElement>("enable-bridge");
     await until(() => !enable.disabled, "frame load");
@@ -41,6 +50,17 @@ export async function visualFixture(
     ) {
       throw new Error("Drawer resizing changed or reloaded the iframe");
     }
+    get("feedback-toggle").click();
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+    if (
+      get("preview") !== originalFrame ||
+      reloads !== 0 ||
+      originalFrame.offsetWidth !== 1440
+    )
+      throw new Error("Closing the drawer reloaded or resized the frame");
+    get("feedback-toggle").click();
     if (mode !== document.activeElement)
       throw new Error("Feedback switch did not focus the mode selector");
 
@@ -123,7 +143,8 @@ export async function visualFixture(
     nextInstruction.value = "Menüyü genişlet.";
     nextInstruction.dispatchEvent(new Event("input"));
     const edit = Array.from(items.querySelectorAll("button")).find(
-      (button) => button.textContent === "Edit region 2",
+      (button) =>
+        button.textContent === label("Edit region 2", "2. bölgeyi düzenle"),
     );
     if (!edit) throw new Error("Region edit control missing");
     edit.click();
@@ -143,13 +164,17 @@ export async function visualFixture(
     get("copy-request").click();
     await until(
       () =>
-        get("copy-status").textContent?.includes("Clipboard write failed") ===
-        true,
+        get("copy-status").textContent?.includes(
+          label("Clipboard write failed", "Panoya yazılamadı"),
+        ) === true,
       "clipboard failure feedback",
     );
     get("copy-request").click();
     await until(
-      () => get("copy-status").textContent?.startsWith("Copied.") === true,
+      () =>
+        get("copy-status").textContent?.startsWith(
+          label("Copied.", "Kopyalandı."),
+        ) === true,
       "explicit copy retry",
     );
     get("close-review").click();
@@ -168,12 +193,17 @@ export async function visualFixture(
       throw new Error("Escape did not return focus to the mode selector");
     if (String(mode.value) !== "interact")
       throw new Error("Escape did not restore interact mode");
-    if (!get("selections").textContent?.includes("stale snapshot"))
+    if (
+      !get("selections").textContent?.includes(
+        label("stale snapshot", "güncel değil"),
+      )
+    )
       throw new Error(
         "Region did not become stale after returning to interaction",
       );
     const remove = Array.from(items.querySelectorAll("button")).find(
-      (button) => button.textContent === "Remove selection 1",
+      (button) =>
+        button.textContent === label("Remove selection 1", "1. seçimi kaldır"),
     );
     remove?.click();
     if (items.querySelector("li")?.value !== 2)

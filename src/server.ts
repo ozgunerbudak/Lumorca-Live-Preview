@@ -1,3 +1,5 @@
+import { lookup } from "node:dns";
+import type { LookupFunction } from "node:net";
 import { createServer, get as httpGet, type Server } from "node:http";
 import { get as httpsGet } from "node:https";
 import { readFile, realpath, stat } from "node:fs/promises";
@@ -124,6 +126,23 @@ export async function startStatic(root: string) {
   };
 }
 
+const loopbackLookup: LookupFunction = (hostname, options, callback) => {
+  lookup(hostname, { ...options, all: true }, (error, addresses) => {
+    if (error) return callback(error, "", 0);
+    const loopback = addresses.filter(
+      ({ address }) => address === "::1" || address === "127.0.0.1",
+    );
+    if (!loopback.length)
+      return callback(
+        new Error("The hostname did not resolve to loopback."),
+        "",
+        0,
+      );
+    if (options.all) callback(null, loopback);
+    else callback(null, loopback[0].address, loopback[0].family);
+  });
+};
+
 export async function probe(input: URL, signal?: AbortSignal): Promise<URL> {
   let url = localUrl(input.href);
   const timeout = AbortSignal.timeout(8000);
@@ -142,7 +161,7 @@ export async function probe(input: URL, signal?: AbortSignal): Promise<URL> {
       const get = url.protocol === "https:" ? httpsGet : httpGet;
       const request = get(
         url,
-        { signal: deadline, agent: false },
+        { signal: deadline, agent: false, lookup: loopbackLookup },
         (response) => {
           response.destroy();
           resolve({

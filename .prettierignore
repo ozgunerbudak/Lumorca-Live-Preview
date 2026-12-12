@@ -18,3 +18,6 @@ samples/razor/bin/
 samples/razor/obj/
 samples/blazor/bin/
 samples/blazor/obj/
+
+samples/frameworks/**/.angular/
+samples/frameworks/**/.svelte-kit/

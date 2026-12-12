@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.DataProtection;
 using Lumorca.Blazor.Components;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 var app = builder.Build();
 app.UseAntiforgery();

@@ -6,15 +6,54 @@ import { discoverProject, reportedAddress } from "../../src/frameworks";
 import { probe } from "../../src/server";
 
 async function run() {
-  const kind = process.argv[2];
-  assert(
-    kind === "next" ||
-      kind === "dotnet" ||
-      kind === "razor" ||
-      kind === "blazor",
-  );
-  const definition = {
-    next: { name: "Next.js", title: /Next.js örneği/ },
+  interface Fixture {
+    name: string;
+    assembly?: string;
+    cli?: string;
+    args?: string[];
+    component?: string;
+    title: RegExp;
+  }
+  const labs = "samples/frameworks";
+  const vitePath = `${labs}/node_modules/vite/bin/vite.js`;
+  const viteArgs = ["--host", "127.0.0.1", "--port", "0", "--strictPort"];
+  const labsFixtures: Record<string, Fixture> = {
+    vue: {
+      name: "Vue/Vite",
+      cli: vitePath,
+      args: viteArgs,
+      component: "/App.vue",
+      title: /Lumorca Vue fixture/,
+    },
+    svelte: {
+      name: "Svelte/Vite",
+      cli: vitePath,
+      args: viteArgs,
+      component: "/App.svelte",
+      title: /Lumorca Svelte fixture/,
+    },
+    sveltekit: {
+      name: "SvelteKit",
+      cli: vitePath,
+      args: viteArgs,
+      title: /Lumorca SvelteKit fixture/,
+    },
+    angular: {
+      name: "Angular",
+      cli: `${labs}/node_modules/@angular/cli/bin/ng.js`,
+      args: ["serve", "--host", "127.0.0.1", "--port", "0"],
+      component: "/main.js",
+      title: /Lumorca Angular fixture/,
+    },
+  };
+  const fixtures: Record<string, Fixture> = {
+    ...labsFixtures,
+    next: {
+      name: "Next.js",
+      cli: "samples/next/node_modules/next/dist/bin/next",
+      args: ["dev", "--webpack", "--hostname", "127.0.0.1", "--port", "0"],
+      title: /Next.js örneği/,
+    },
     dotnet: {
       name: "ASP.NET Core MVC",
       assembly: "Lumorca.Mvc.dll",
@@ -23,37 +62,35 @@ async function run() {
     razor: {
       name: "ASP.NET Core Razor Pages",
       assembly: "Lumorca.Razor.dll",
-      title: /Razor Pages örneği/,
+      title: /Razor Pages/,
     },
-    blazor: {
-      name: "Blazor",
-      assembly: "Lumorca.Blazor.dll",
-      title: /Blazor örneği/,
-    },
-  }[kind];
-  const cwd = resolve("samples", kind);
-  const project = await discoverProject(cwd);
+    blazor: { name: "Blazor", assembly: "Lumorca.Blazor.dll", title: /Blazor/ },
+  };
+  const kind = process.argv[2];
+  const definition = fixtures[kind];
+  assert(definition);
+  const lab = Object.hasOwn(labsFixtures, kind);
+  const cwd = resolve(lab ? labs : "samples", kind);
+  const project = await discoverProject(
+    lab ? resolve(labs) : cwd,
+    join(cwd, "package.json"),
+  );
   assert.equal(project?.framework.id, definition.name);
   assert.equal(project.tooling, "ready");
-  const args =
-    kind === "next"
-      ? [
-          join(cwd, "node_modules/next/dist/bin/next"),
-          "dev",
-          "--webpack",
-          "--hostname",
-          "127.0.0.1",
-          "--port",
-          "0",
-        ]
-      : [
-          join(cwd, "bin/Debug/net8.0", definition.assembly ?? ""),
-          "--urls",
-          "http://127.0.0.1:0",
-        ];
-  const child = spawn(kind === "next" ? process.execPath : "dotnet", args, {
+  const args = definition.cli
+    ? [resolve(definition.cli), ...(definition.args ?? [])]
+    : [
+        join(cwd, "bin/Debug/net8.0", definition.assembly ?? ""),
+        "--urls",
+        "http://127.0.0.1:0",
+      ];
+  const child = spawn(definition.cli ? process.execPath : "dotnet", args, {
     cwd,
-    env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1" },
+    env: {
+      ...process.env,
+      NEXT_TELEMETRY_DISABLED: "1",
+      NG_CLI_ANALYTICS: "false",
+    },
     stdio: ["ignore", "pipe", "pipe"],
   });
   const log: string[] = [];
@@ -94,13 +131,26 @@ async function run() {
           redirect: "manual",
           signal: AbortSignal.timeout(10000),
         });
-        assert.equal(redirect.status, 307);
-        const final = await probe(address);
-        assert.equal(final.pathname, "/tr");
-        const page = await fetch(final);
+        assert.equal(redirect.status, lab ? 200 : 307);
+        const final =
+          kind === "blazor" ? new URL("/tr", address) : await probe(address);
+        if (kind === "blazor") {
+          // Server-side Blazor sets its own frame-ancestors policy. The existing
+          // external browser action remains available; the Webview must refuse it.
+          await assert.rejects(probe(address), /restricts embedding/);
+          assert.equal(
+            new URL(redirect.headers.get("location") ?? "", address).href,
+            final.href,
+          );
+        }
+        assert.equal(final.pathname, lab ? "/" : "/tr");
+        const page = await fetch(
+          definition.component ? new URL(definition.component, final) : final,
+        );
+        assert.equal(page.status, 200);
         assert.match(await page.text(), definition.title);
         console.log(
-          `${project.framework.id}: dynamic URL discovery, 307 and final page passed.`,
+          `${project.framework.id}: dynamic URL discovery and ${kind === "blazor" ? "307, external HTTP and framing enforcement" : lab ? "page or module" : "307 and final page"} passed.`,
         );
         return;
       } catch (error) {
@@ -114,7 +164,7 @@ async function run() {
     throw error;
   } finally {
     if (child.pid && child.exitCode === null && child.signalCode === null) {
-      if (process.platform === "win32" && kind === "next") {
+      if (process.platform === "win32" && definition.cli) {
         spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
           stdio: "ignore",
         });

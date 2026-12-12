@@ -155,7 +155,8 @@
     "The entered address is invalid.": "The entered address is invalid.",
     "The server command or terminal stopped. Check its output and restart the preview.": "The server command or terminal stopped. Check its output and restart the preview.",
     "This framework uses manual bridge setup. Region selection is available.": "This framework uses manual bridge setup. Region selection is available.",
-    "Port {0} is in use. Connect to an existing server or choose another port.": "Port {0} is in use. Connect to an existing server or choose another port."
+    "Port {0} is in use. Connect to an existing server or choose another port.": "Port {0} is in use. Connect to an existing server or choose another port.",
+    "The hostname did not resolve to loopback.": "The hostname did not resolve to loopback."
   },
   "tr": {
     "Preview controls": "Önizleme denetimleri",
@@ -313,6 +314,7 @@
     "The entered address is invalid.": "Girilen adres geçersiz.",
     "The server command or terminal stopped. Check its output and restart the preview.": "Sunucu komutu veya terminal durdu. Çıktıyı kontrol edip önizlemeyi yeniden başlatın.",
     "This framework uses manual bridge setup. Region selection is available.": "Bu çerçevede köprü elle kurulur. Bölge seçimi kullanılabilir.",
-    "Port {0} is in use. Connect to an existing server or choose another port.": "{0} portu kullanılıyor. Çalışan bir sunucuya bağlanın veya başka bir port seçin."
+    "Port {0} is in use. Connect to an existing server or choose another port.": "{0} portu kullanılıyor. Çalışan bir sunucuya bağlanın veya başka bir port seçin.",
+    "The hostname did not resolve to loopback.": "Ana makine adı geri döngü adresine çözülmedi."
   }
 }
