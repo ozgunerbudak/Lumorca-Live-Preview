@@ -1,0 +1,238 @@
+body {
+  height: 100vh;
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+header,
+#custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+header {
+  padding: 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button {
+  color: var(--vscode-button-foreground);
+  background: var(--vscode-button-background);
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 4px 8px;
+}
+button:hover {
+  background: var(--vscode-button-hoverBackground);
+}
+input[type="number"] {
+  width: 5em;
+}
+#status {
+  margin: 0;
+  padding: 8px;
+}
+#stage {
+  overflow: auto;
+  min-height: 0;
+  background: var(--vscode-editorGroup-emptyBackground);
+}
+#frame-box {
+  margin: 0 auto;
+  position: relative;
+}
+iframe {
+  border: 0;
+  display: block;
+  background: white;
+  transform-origin: top left;
+}
+
+#workspace {
+  grid-row: 3;
+  display: flex;
+  min-height: 0;
+}
+#stage {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#feedback {
+  flex: 0 0 min(320px, 48%);
+  overflow: auto;
+  padding: 0.75rem;
+  box-sizing: border-box;
+  border-left: 1px solid var(--vscode-panel-border);
+}
+#feedback label {
+  display: block;
+  margin-block: 0.3rem;
+}
+#feedback textarea,
+#feedback input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  color: var(--vscode-input-foreground);
+  background: var(--vscode-input-background);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+}
+#feedback fieldset {
+  margin-block: 0.7rem;
+  min-inline-size: 0;
+}
+#feedback-status:empty,
+#copy-status:empty {
+  display: none;
+}
+#feedback button {
+  margin-block: 0.15rem;
+}
+#selections {
+  padding-inline-start: 1.7rem;
+}
+#selections li {
+  margin-block: 0.6rem;
+}
+#review {
+  margin-block-start: 1rem;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+#review h2 {
+  font-size: 1rem;
+}
+#markers,
+#region-surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+#markers {
+  pointer-events: none;
+}
+#region-surface {
+  cursor: crosshair;
+  touch-action: none;
+}
+.selection-marker {
+  position: absolute;
+  outline: 2px solid #04b6df;
+  outline-offset: -2px;
+  box-sizing: border-box;
+}
+.selection-marker span {
+  display: inline-block;
+  color: #061320;
+  background: #9ce9ff;
+  padding: 0.12rem 0.25rem;
+  font:
+    600 12px system-ui,
+    sans-serif;
+}
+.selection-marker.stale {
+  outline-style: dashed;
+  opacity: 0.65;
+}
+.selection-marker.pending {
+  background: rgba(4, 182, 223, 0.15);
+}
+
+body {
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+}
+header {
+  background: var(
+    --vscode-editorGroupHeader-tabsBackground,
+    var(--vscode-editor-background)
+  );
+  gap: 6px 10px;
+}
+#navigation {
+  flex: 1 1 240px;
+  display: flex;
+  gap: 4px;
+  min-width: 150px;
+}
+#address {
+  flex: 1;
+  min-width: 0;
+}
+button,
+input,
+select,
+textarea {
+  border-radius: 4px;
+}
+input:not([type="checkbox"], [type="range"]),
+select {
+  min-height: 24px;
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  padding-inline: 5px;
+}
+:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+#scale,
+#dimensions {
+  color: var(--vscode-descriptionForeground);
+  white-space: nowrap;
+}
+#workspace {
+  flex-direction: column;
+  overflow: hidden;
+}
+#stage {
+  min-height: 0;
+  contain: size layout;
+}
+#frame-box {
+  overflow: clip;
+  contain: strict;
+}
+#feedback {
+  flex: 0 0 var(--drawer-size, 32vh);
+  max-height: 70%;
+  border-left: 0;
+  border-top: 1px solid var(--vscode-panel-border);
+  background: var(--vscode-sideBar-background, var(--vscode-editor-background));
+  padding: 8px 12px;
+}
+.drawer-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.drawer-heading label {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+}
+.drawer-heading input {
+  width: 80px;
+}
+#feedback fieldset {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 4px;
+}
+#feedback .hint {
+  color: var(--vscode-descriptionForeground);
+  margin-block: 4px;
+}
+#selections li {
+  border: 1px solid var(--vscode-panel-border);
+  border-radius: 5px;
+  padding: 5px 8px;
+}

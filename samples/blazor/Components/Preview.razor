@@ -1,0 +1,10 @@
+@page "/tr"
+@using Microsoft.AspNetCore.Components.Web
+
+<h1>Lumorca Blazor örneği</h1>
+<button @onclick="Increment">Sayaç @count</button>
+
+@code {
+    private int count;
+    private void Increment() => count++;
+}

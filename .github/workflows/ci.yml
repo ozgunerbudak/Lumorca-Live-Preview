@@ -1,0 +1,82 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+env:
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: "false"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run test:platform-proof
+      - run: npm audit
+      - run: npm ci
+        working-directory: samples/vite
+      - run: npm audit
+        working-directory: samples/vite
+      - name: Test source provenance
+        shell: bash
+        run: bash test/integration/ci-check.sh "Source provenance" npm run test:provenance
+      - run: npm run samples:bridge
+      - run: npm run build
+        working-directory: samples/vite
+      - name: Install Next.js sample
+        run: npm ci
+        working-directory: samples/next
+      - name: Audit Next.js sample
+        run: npm audit
+        working-directory: samples/next
+      - name: Smoke test Next.js
+        shell: bash
+        run: bash test/integration/ci-check.sh "Next.js" node out/test/integration/framework-smoke.js next
+      - name: Install and audit Angular, Vue and Svelte fixtures
+        working-directory: samples/frameworks
+        run: |
+          npm ci
+          npm audit
+      - name: Smoke test Angular, Vue and Svelte
+        shell: bash
+        run: |
+          bash test/integration/ci-check.sh "Angular" node out/test/integration/framework-smoke.js angular
+          bash test/integration/ci-check.sh "Vue/Vite" node out/test/integration/framework-smoke.js vue
+          bash test/integration/ci-check.sh "Svelte/Vite" node out/test/integration/framework-smoke.js svelte
+          bash test/integration/ci-check.sh "SvelteKit" node out/test/integration/framework-smoke.js sveltekit
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "8.0.x"
+      - name: Smoke test ASP.NET Core MVC, Razor Pages and Blazor
+        shell: bash
+        run: |
+          for project in dotnet razor blazor; do
+            bash test/integration/ci-check.sh "Build $project" dotnet build "samples/$project"
+            bash test/integration/ci-check.sh "Smoke $project" node out/test/integration/framework-smoke.js "$project"
+          done
+      - name: Test Windows VS Code integration
+        if: runner.os == 'Windows'
+        shell: bash
+        run: bash test/integration/ci-check.sh "Windows VS Code" npm run test:integration
+      - run: npm run package
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: lumorca-live-preview-vsix
+          path: "*.vsix"
+          if-no-files-found: error

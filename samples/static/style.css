@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+  font:
+    1rem system-ui,
+    sans-serif;
+  background: #0e1833;
+  color: #edf4ff;
+}
+main {
+  display: grid;
+  gap: 1rem;
+  max-width: 46rem;
+  padding: 2rem;
+  margin: auto;
+}
+button,
+a {
+  color: #0e1833;
+  background: #86e8de;
+  border: none;
+  padding: 0.7rem;
+  border-radius: 0.35rem;
+}
+@media (max-width: 500px) {
+  main {
+    padding: 1rem;
+    background: #22376b;
+  }
+}
